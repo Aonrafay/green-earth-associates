@@ -132,6 +132,52 @@ Switching `DB_HOST` from empty to your RDS endpoint is the **only** change neede
 
 ---
 
+## Deployment (Vercel)
+
+**Live:** https://green-earth-associates.vercel.app
+**Repo:** https://github.com/Aonrafay/green-earth-associates
+
+### How it works on Vercel
+
+- `api/index.js` re-exports the Express app; `vercel.json` routes all traffic to it.
+- Sessions use `cookie-session` (signed cookie, stateless) instead of `express-session`.
+- **Database (temporary):** SQLite in the function's writable `/tmp` — no external DB needed.
+  Every cold start re-runs migrations + seed, so the site always shows demo content.
+  Admin edits/inquiries do **not** survive cold starts — this is intentional and temporary.
+- **Image uploads:** go to Vercel Blob storage when `BLOB_READ_WRITE_TOKEN` is set
+  (create a store in the project → *Storage* → *Blob*; the token is added automatically).
+  Without it, uploads are disabled with a friendly message. Seed SVG artwork ships in the repo.
+- Static files in `public/` are served by Vercel's CDN before the function runs.
+
+### Deploying changes
+
+```bash
+git add -A
+git commit -m "..."
+git push            # then either:
+vercel deploy --prod        # CLI deploy (used so far)
+# or connect the GitHub repo in the Vercel dashboard for auto-deploys
+```
+
+### Moving to a real database (AWS RDS / TiDB)
+
+Set these env vars in the Vercel dashboard → *Settings → Environment Variables*, then redeploy:
+
+```env
+DB_HOST=<your-rds-endpoint>
+DB_PORT=3306
+DB_USER=...
+DB_PASSWORD=...
+DB_NAME=green_earth
+DB_SSL=1            # required for TiDB, optional for RDS
+```
+
+With `DB_HOST` set, the app switches to MySQL automatically and runs migrations + seed
+on first boot (creates all tables and demo content). No code changes required.
+See **[docs/AWS_RDS_SETUP.md](docs/AWS_RDS_SETUP.md)** for RDS setup steps.
+
+---
+
 ## Database
 
 Tables: `admins`, `settings`, `properties`, `property_images`, `posts`, `inquiries`, `team_members` (+ Knex's `knex_migrations`).
