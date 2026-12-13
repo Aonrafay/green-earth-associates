@@ -11,11 +11,20 @@ require('dotenv').config();
 const path = require('path');
 
 const useMySQL = Boolean(process.env.DB_HOST && process.env.DB_HOST.trim());
+const ON_VERCEL = Boolean(process.env.VERCEL);
+
+// SQLite location:
+//   - local:        ./data/green_earth.sqlite (folder created below)
+//   - on Vercel:    the bundle is read-only, so use the writable /tmp dir.
+//                   Each cold start re-runs migrations + seed automatically.
+const sqliteFile = ON_VERCEL
+  ? path.join(require('os').tmpdir(), 'green_earth.sqlite')
+  : path.join(__dirname, 'data', 'green_earth.sqlite');
 
 // Ensure the local SQLite directory exists before any connection is made.
-if (!useMySQL) {
+if (!useMySQL && !ON_VERCEL) {
   const fs = require('fs');
-  fs.mkdirSync(path.join(__dirname, 'data'), { recursive: true });
+  fs.mkdirSync(path.dirname(sqliteFile), { recursive: true });
 }
 
 const connection = useMySQL
@@ -29,7 +38,7 @@ const connection = useMySQL
       connectTimeout: 15000
     }
   : {
-      filename: path.join(__dirname, 'data', 'green_earth.sqlite')
+      filename: sqliteFile
     };
 
 // TLS - required by TiDB Serverless, optional elsewhere (DB_SSL=1).
