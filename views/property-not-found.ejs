@@ -1,0 +1,20 @@
+<%- include('partials/head', { title: 'property.notFound' }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="section">
+    <div class="container">
+      <div class="empty-state empty-state--page">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <h1><%= t('notFound.title') %></h1>
+        <p><%= t('property.notFound') %></p>
+        <div class="empty-state__actions">
+          <a class="btn btn--primary" href="<%= langUrl('/properties') %>"><%= t('home.viewAll') %></a>
+          <a class="btn btn--outline" href="<%= langUrl('/') %>"><%= t('notFound.btn') %></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,123 @@
+<%
+  const editing = !!post;
+  const action = editing ? `/admin/posts/${post.id}/edit` : '/admin/posts/new';
+  const pubVal = post && post.published_at
+    ? String(post.published_at).replace(' ', 'T').slice(0, 16)
+    : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+%>
+<%- include('partials/shell-start', { pageTitle: editing ? t('admin.edit') + ' — ' + post.title_en : t('admin.addNew') + ' — ' + t('admin.posts') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <a class="btn-admin btn-admin--ghost" href="/admin/posts">← <%= t('admin.back') %></a>
+</div>
+
+<form class="form-admin" action="<%= action %>" method="post" enctype="multipart/form-data">
+  <div class="form-grid">
+    <div class="form-col">
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.title') %></h3></div>
+        <div class="form-body">
+          <label class="afield">
+            <span><%= t('admin.titleEn') %> *</span>
+            <input type="text" name="title_en" required maxlength="255" value="<%= post ? post.title_en : '' %>">
+          </label>
+          <label class="afield">
+            <span><%= t('admin.titleUr') %></span>
+            <input type="text" name="title_ur" maxlength="255" dir="rtl" value="<%= post && post.title_ur ? post.title_ur : '' %>">
+          </label>
+          <label class="afield">
+            <span><%= t('admin.slug') %></span>
+            <input type="text" name="slug" maxlength="220" placeholder="<%= t('admin.slugHint') %>" value="<%= post ? post.slug : '' %>">
+          </label>
+          <div class="afield-row">
+            <label class="afield">
+              <span><%= t('admin.excerptEn') %></span>
+              <textarea name="excerpt_en" rows="3"><%= post && post.excerpt_en ? post.excerpt_en : '' %></textarea>
+            </label>
+            <label class="afield">
+              <span><%= t('admin.excerptUr') %></span>
+              <textarea name="excerpt_ur" rows="3" dir="rtl"><%= post && post.excerpt_ur ? post.excerpt_ur : '' %></textarea>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.bodyEn') %> / <%= t('admin.bodyUr') %></h3></div>
+        <div class="form-body">
+          <div class="afield-row">
+            <label class="afield">
+              <span><%= t('admin.bodyEn') %></span>
+              <textarea name="body_en" rows="14"><%= post && post.body_en ? post.body_en : '' %></textarea>
+            </label>
+            <label class="afield">
+              <span><%= t('admin.bodyUr') %></span>
+              <textarea name="body_ur" rows="14" dir="rtl"><%= post && post.body_ur ? post.body_ur : '' %></textarea>
+            </label>
+          </div>
+          <p class="hint">Separate paragraphs with a blank line.</p>
+        </div>
+      </section>
+    </div>
+
+    <div class="form-col form-col--side">
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.status') %></h3></div>
+        <div class="form-body">
+          <label class="afield">
+            <span><%= t('admin.status') %></span>
+            <select name="status">
+              <option value="published" <%= !post || post.status === 'published' ? 'selected' : '' %>><%= t('admin.published') %></option>
+              <option value="draft" <%= post && post.status === 'draft' ? 'selected' : '' %>><%= t('admin.draft') %></option>
+            </select>
+          </label>
+          <label class="afield">
+            <span><%= t('admin.category') %></span>
+            <input type="text" name="category" list="cat-list" value="<%= post ? post.category : 'News' %>">
+            <datalist id="cat-list">
+              <option>News</option><option>Market Update</option><option>Guide</option>
+              <option>Project Guide</option><option>Investment</option><option>Construction</option>
+            </datalist>
+          </label>
+          <label class="afield">
+            <span><%= t('admin.publishedAt') %></span>
+            <input type="datetime-local" name="published_at" value="<%= pubVal %>">
+          </label>
+          <div class="form-actions">
+            <button class="btn-admin btn-admin--primary btn-admin--block" type="submit">
+              <%= editing ? t('admin.save') : t('admin.create') %>
+            </button>
+            <a class="btn-admin btn-admin--ghost btn-admin--block" href="/admin/posts"><%= t('admin.cancel') %></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.coverImage') %></h3></div>
+        <div class="form-body">
+          <% if (post && post.cover_image) { %>
+          <div class="cover-preview">
+            <img src="<%= imgSrc(post.cover_image) %>" alt="" width="240" height="135" loading="lazy">
+            <label class="img-manager__remove">
+              <input type="checkbox" name="removeCover" value="1">
+              <span><%= t('admin.removeImage') %></span>
+            </label>
+          </div>
+          <% } %>
+          <label class="afield">
+            <span><%= t('admin.coverImage') %> <em>(<%= t('admin.optional') %>)</em></span>
+            <input type="file" name="cover" accept="image/*">
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+
+<%- include('partials/shell-end') %>

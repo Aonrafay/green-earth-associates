@@ -1,0 +1,36 @@
+<%
+  if (totalPages > 1) {
+    function pageUrl(n) {
+      const qs = Object.assign({}, query || {});
+      delete qs.lang;
+      if (n <= 1) delete qs.page; else qs.page = n;
+      const str = Object.keys(qs)
+        .filter((k) => qs[k] !== '' && qs[k] != null)
+        .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(qs[k])}`)
+        .join('&');
+      return currentPath + (str ? `?${str}` : '') + (lang === 'ur' ? (str ? '&lang=ur' : '?lang=ur') : '');
+    }
+    const window = [];
+    for (let i = 1; i <= totalPages; i++) {
+      if (i === 1 || i === totalPages || Math.abs(i - page) <= 2) window.push(i);
+    }
+%>
+<nav class="pagination" aria-label="Pagination">
+  <% if (page > 1) { %>
+    <a class="pagination__btn" href="<%= pageUrl(page - 1) %>">‹ <%= t('listings.prev') %></a>
+  <% } %>
+  <ul class="pagination__list">
+    <% let last = 0; %>
+    <% window.forEach(function (n) { %>
+      <% if (n - last > 1) { %><li class="pagination__gap">…</li><% } %>
+      <li>
+        <a class="pagination__page <%= n === page ? 'is-active' : '' %>" href="<%= pageUrl(n) %>" <%= n === page ? 'aria-current="page"' : '' %>><%= n %></a>
+      </li>
+      <% last = n; %>
+    <% }) %>
+  </ul>
+  <% if (page < totalPages) { %>
+    <a class="pagination__btn" href="<%= pageUrl(page + 1) %>"><%= t('listings.next') %> ›</a>
+  <% } %>
+</nav>
+<% } %>

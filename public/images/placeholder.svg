@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="Property image">
+  <defs>
+    <linearGradient id="ph" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F4433"/>
+      <stop offset="1" stop-color="#1A8A61"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="400" fill="url(#ph)"/>
+  <circle cx="500" cy="70" r="90" fill="#C9A227" opacity="0.14"/>
+  <circle cx="90" cy="340" r="110" fill="#F6F7F4" opacity="0.06"/>
+  <g stroke="#E6C767" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+    <path d="M230 250 L300 185 L370 250"/>
+    <path d="M255 232 V250 H345 V232"/>
+    <rect x="284" y="222" width="32" height="28"/>
+    <rect x="262" y="222" width="22" height="22"/>
+    <rect x="316" y="222" width="22" height="22"/>
+    <path d="M330 185 v-24 h16 v36"/>
+  </g>
+  <text x="300" y="308" text-anchor="middle" font-family="Georgia, serif" font-size="24" fill="#F6F7F4" opacity="0.85">Green Earth Associates</text>
+  <text x="300" y="338" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#E6C767" letter-spacing="5" opacity="0.8">VERIFIED PROPERTY</text>
+</svg>

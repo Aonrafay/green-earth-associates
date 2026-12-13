@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= t('admin.loginTitle') %> | Green Earth</title>
+  <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="login-page">
+
+  <div class="login-card">
+    <div class="login-card__brand">
+      <img src="/images/logo.svg" alt="" width="56" height="56">
+      <div>
+        <strong>Green Earth Associates</strong>
+        <span><%= t('admin.loginSubtitle') %></span>
+      </div>
+    </div>
+
+    <h1><%= t('admin.loginTitle') %></h1>
+
+    <% if (error) { %>
+      <div class="alert alert--error">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+        <%= t(error) %>
+      </div>
+    <% } %>
+
+    <form class="form" action="/admin/login" method="post" autocomplete="off">
+      <label class="field">
+        <span><%= t('admin.username') %></span>
+        <input type="text" name="username" required autofocus autocomplete="username">
+      </label>
+      <label class="field">
+        <span><%= t('admin.password') %></span>
+        <input type="password" name="password" required autocomplete="current-password">
+      </label>
+      <button class="btn-login" type="submit">
+        <%= t('admin.signIn') %>
+        <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+
+    <a class="login-card__back" href="/">← <%= t('admin.publicSite') %></a>
+  </div>
+
+</body>
+</html>

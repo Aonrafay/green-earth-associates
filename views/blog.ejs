@@ -1,0 +1,68 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= t('nav.blog') %></span>
+      </nav>
+      <span class="eyebrow eyebrow--gold"><%= t('blog.badge') %></span>
+      <h1><%= t('blog.title') %></h1>
+      <p><%= t('blog.subtitle') %></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <!-- Search + categories -->
+      <div class="blog-tools">
+        <form class="blog-search" action="<%= langUrl('/blog') %>" method="get" role="search">
+          <input type="search" name="q" placeholder="<%= t('blog.searchPlaceholder') %>" value="<%= filters.q %>">
+          <button type="submit" aria-label="<%= t('blog.search') %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+        </form>
+        <div class="cat-chips">
+          <a class="cat-chip <%= !filters.category ? 'is-active' : '' %>" href="<%= langUrl('/blog') %>"><%= t('blog.all') %></a>
+          <% categories.forEach(function (c) { %>
+            <a class="cat-chip <%= filters.category === c ? 'is-active' : '' %>" href="<%= langUrl('/blog?category=' + encodeURIComponent(c)) %>"><%= c %></a>
+          <% }) %>
+        </div>
+      </div>
+
+      <% if (rows.length) { %>
+      <div class="post-grid post-grid--list">
+        <% rows.forEach(function (post) { %>
+          <article class="post-card">
+            <a class="post-card__media" href="<%= langUrl('/blog/' + post.slug) %>" tabindex="-1" aria-hidden="true">
+              <img src="<%= imgSrc(post.cover_image) %>" alt="" loading="lazy" width="600" height="338">
+              <span class="post-card__cat"><%= post.category %></span>
+            </a>
+            <div class="post-card__body">
+              <time datetime="<%= post.published_at %>"><%= fmtDate(post.published_at) %></time>
+              <h3><a href="<%= langUrl('/blog/' + post.slug) %>"><%= tr({ en: post.title_en, ur: post.title_ur }) %></a></h3>
+              <p><%= tr({ en: post.excerpt_en, ur: post.excerpt_ur }) %></p>
+              <a class="link-arrow" href="<%= langUrl('/blog/' + post.slug) %>">
+                <%= t('blog.readMore') %>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+      <%- include('partials/pagination', { page, totalPages }) %>
+      <% } else { %>
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>
+          <h3><%= t('blog.noPosts') %></h3>
+          <a class="btn btn--primary" href="<%= langUrl('/blog') %>"><%= t('blog.all') %></a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,75 @@
+<%- include('partials/shell-start', { pageTitle: t('admin.inquiries') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <div class="tab-filters">
+    <a class="tab-chip <%= filter === 'all' ? 'is-active' : '' %>" href="/admin/inquiries"><%= t('admin.total') %></a>
+    <a class="tab-chip <%= filter === 'unread' ? 'is-active' : '' %>" href="/admin/inquiries?filter=unread">
+      <%= t('admin.unread') %> <% if (unreadCount) { %><span class="side-badge"><%= unreadCount %></span><% } %>
+    </a>
+    <a class="tab-chip <%= filter === 'open' ? 'is-active' : '' %>" href="/admin/inquiries?filter=open"><%= t('admin.resolve') %></a>
+  </div>
+</div>
+
+<section class="panel">
+  <% if (rows.length) { %>
+  <div class="table-wrap">
+    <table class="table table--admin">
+      <thead>
+        <tr>
+          <th><%= t('admin.from') %></th>
+          <th><%= t('admin.subject') %></th>
+          <th><%= t('admin.receivedOn') %></th>
+          <th><%= t('admin.status') %></th>
+          <th class="th__actions"><%= t('admin.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(function (it) { %>
+        <tr class="<%= !it.is_read ? 'is-unread' : '' %>">
+          <td>
+            <a class="td__title" href="/admin/inquiries/<%= it.id %>"><%= it.name %></a>
+            <small dir="ltr"><%= it.email || '—' %> <% if (it.phone) { %> · <%= it.phone %><% } %></small>
+          </td>
+          <td>
+            <%= it.subject || '—' %>
+            <% if (it.property_title) { %><small>🏠 <%= it.property_title %></small><% } %>
+            <small><%= (it.message || '').slice(0, 90) %><%= (it.message || '').length > 90 ? '…' : '' %></small>
+          </td>
+          <td><%= fmtDate(it.created_at) %></td>
+          <td>
+            <% if (!it.is_read) { %><span class="tag tag--red"><%= t('admin.unread') %></span><% } %>
+            <% if (it.is_resolved) { %><span class="tag tag--green"><%= t('admin.resolved') %></span><% } else if (it.is_read) { %><span class="tag tag--gray"><%= t('admin.read') %></span><% } %>
+          </td>
+          <td class="td__actions">
+            <a class="icon-btn icon-btn--view" href="/admin/inquiries/<%= it.id %>" title="<%= t('admin.view') %>">
+              <svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </a>
+            <form action="/admin/inquiries/<%= it.id %>/action" method="post" class="inline-form">
+              <input type="hidden" name="act" value="delete">
+              <input type="hidden" name="returnTo" value="/admin/inquiries?filter=<%= filter %>">
+              <button class="icon-btn icon-btn--delete" type="submit" title="<%= t('admin.delete') %>"
+                      data-confirm="<%= t('admin.confirmDelete') %>">
+                <svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/></svg>
+              </button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } else { %>
+    <div class="panel__empty panel__empty--big">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>
+      <p><%= t('admin.noInquiries') %></p>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/shell-end') %>

@@ -1,0 +1,85 @@
+<%
+  // Build language switch URLs that preserve the current query string
+  const _qs = Object.assign({}, query || {});
+  delete _qs.lang;
+  const _qsStr = Object.keys(_qs)
+    .filter((k) => _qs[k] !== '' && _qs[k] != null)
+    .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(_qs[k])}`)
+    .join('&');
+  const enUrl = currentPath + (_qsStr ? `?${_qsStr}` : '');
+  const urUrl = currentPath + (_qsStr ? `?${_qsStr}&lang=ur` : '?lang=ur');
+  const logoSrc = site.logo && tr(site.logo) ? imgSrc(tr(site.logo)) : '/images/logo.svg';
+  const isActive = (p) => (p === '/' ? currentPath === '/' : currentPath.startsWith(p));
+%>
+<header class="site-header">
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="container topbar__inner">
+      <div class="topbar__info">
+        <span class="topbar__item">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span><%= t('topbar.hours') %></span>
+        </span>
+        <span class="topbar__item topbar__item--hide-sm">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <span><%= tr(site.address) %></span>
+        </span>
+        <a class="topbar__item" href="tel:<%= tr(site.phone).replace(/\s/g, '') %>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>
+          <span dir="ltr"><%= tr(site.phone) %></span>
+        </a>
+        <a class="topbar__item topbar__item--hide-sm" href="mailto:<%= tr(site.email) %>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span dir="ltr"><%= tr(site.email) %></span>
+        </a>
+      </div>
+      <div class="topbar__social">
+        <div class="lang-switch" aria-label="Language">
+          <a href="<%= enUrl %>" class="lang-switch__btn <%= lang === 'en' ? 'is-active' : '' %>">EN</a>
+          <a href="<%= urUrl %>" class="lang-switch__btn <%= lang === 'ur' ? 'is-active' : '' %>" lang="ur">اردو</a>
+        </div>
+        <% if (tr(site.facebook)) { %>
+        <a href="<%= tr(site.facebook) %>" target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24"><path d="M14 9h3V6h-3c-1.7 0-3 1.3-3 3v2H9v3h2v7h3v-7h2.5l.5-3H14V9z"/></svg>
+        </a>
+        <% } %>
+        <% if (tr(site.instagram)) { %>
+        <a href="<%= tr(site.instagram) %>" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="17" cy="7" r="1"/></svg>
+        </a>
+        <% } %>
+        <% if (tr(site.youtube)) { %>
+        <a href="<%= tr(site.youtube) %>" target="_blank" rel="noopener" aria-label="YouTube">
+          <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="m10 9.5 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main bar -->
+  <div class="mainbar">
+    <div class="container mainbar__inner">
+      <a class="brand" href="<%= langUrl('/') %>">
+        <img class="brand__logo" src="<%= logoSrc %>" alt="<%= tr(site.company_name) %>" width="46" height="46">
+        <span class="brand__text">
+          <strong>Green Earth</strong>
+          <em>Associates</em>
+        </span>
+      </a>
+
+      <nav class="nav" id="main-nav" aria-label="Main">
+        <a class="nav__link <%= isActive('/') ? 'is-active' : '' %>" href="<%= langUrl('/') %>"><%= t('nav.home') %></a>
+        <a class="nav__link <%= isActive('/properties') ? 'is-active' : '' %>" href="<%= langUrl('/properties') %>"><%= t('nav.properties') %></a>
+        <a class="nav__link <%= isActive('/about') ? 'is-active' : '' %>" href="<%= langUrl('/about') %>"><%= t('nav.about') %></a>
+        <a class="nav__link <%= isActive('/blog') ? 'is-active' : '' %>" href="<%= langUrl('/blog') %>"><%= t('nav.blog') %></a>
+        <a class="nav__link <%= isActive('/contact') ? 'is-active' : '' %>" href="<%= langUrl('/contact') %>"><%= t('nav.contact') %></a>
+        <a class="nav__cta" href="<%= langUrl('/contact') %>"><%= t('nav.cta') %></a>
+      </nav>
+
+      <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="<%= t('nav.menu') %>">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>

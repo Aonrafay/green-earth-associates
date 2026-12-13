@@ -1,0 +1,78 @@
+<%
+  const editing = !!member;
+  const action = editing ? `/admin/team/${member.id}/edit` : '/admin/team/new';
+%>
+<%- include('partials/shell-start', { pageTitle: editing ? t('admin.edit') + ' — ' + member.name_en : t('admin.addNew') + ' — ' + t('admin.team') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <a class="btn-admin btn-admin--ghost" href="/admin/team">← <%= t('admin.back') %></a>
+</div>
+
+<form class="form-admin form-admin--narrow" action="<%= action %>" method="post" enctype="multipart/form-data">
+  <section class="panel">
+    <div class="panel__head"><h3><%= editing ? t('admin.edit') : t('admin.addNew') %></h3></div>
+    <div class="form-body">
+      <div class="afield-row">
+        <label class="afield">
+          <span><%= t('admin.name') %> (EN) *</span>
+          <input type="text" name="name_en" required maxlength="150" value="<%= member ? member.name_en : '' %>">
+        </label>
+        <label class="afield">
+          <span><%= t('admin.name') %> (UR)</span>
+          <input type="text" name="name_ur" maxlength="150" dir="rtl" value="<%= member && member.name_ur ? member.name_ur : '' %>">
+        </label>
+      </div>
+      <div class="afield-row">
+        <label class="afield">
+          <span><%= t('admin.roleEn') %> *</span>
+          <input type="text" name="role_en" maxlength="180" value="<%= member ? member.role_en : '' %>">
+        </label>
+        <label class="afield">
+          <span><%= t('admin.roleUr') %></span>
+          <input type="text" name="role_ur" maxlength="180" dir="rtl" value="<%= member && member.role_ur ? member.role_ur : '' %>">
+        </label>
+      </div>
+      <div class="afield-row afield-row--3">
+        <label class="afield">
+          <span><%= t('admin.phone') %></span>
+          <input type="tel" name="phone" maxlength="50" dir="ltr" value="<%= member ? member.phone : '' %>">
+        </label>
+        <label class="afield">
+          <span><%= t('admin.email') %></span>
+          <input type="email" name="email" maxlength="200" dir="ltr" value="<%= member ? member.email : '' %>">
+        </label>
+        <label class="afield">
+          <span><%= t('admin.sortOrder') %></span>
+          <input type="number" name="sort_order" min="0" value="<%= member ? member.sort_order : 0 %>">
+        </label>
+      </div>
+
+      <% if (member && member.photo) { %>
+      <div class="cover-preview">
+        <img src="<%= imgSrc(member.photo) %>" alt="" width="84" height="84" loading="lazy">
+        <label class="img-manager__remove">
+          <input type="checkbox" name="removePhoto" value="1">
+          <span><%= t('admin.removeImage') %></span>
+        </label>
+      </div>
+      <% } %>
+      <label class="afield">
+        <span><%= t('admin.photo') %> <em>(<%= t('admin.optional') %>)</em></span>
+        <input type="file" name="photo" accept="image/*">
+      </label>
+
+      <div class="form-actions">
+        <button class="btn-admin btn-admin--primary" type="submit"><%= editing ? t('admin.save') : t('admin.create') %></button>
+        <a class="btn-admin btn-admin--ghost" href="/admin/team"><%= t('admin.cancel') %></a>
+      </div>
+    </div>
+  </section>
+</form>
+
+<%- include('partials/shell-end') %>

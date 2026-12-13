@@ -1,0 +1,196 @@
+<%
+  const unitMap = { marla: 'Marla', kanal: 'Kanal', sqft: 'Sq Ft', sqyd: 'Sq Yd' };
+  const titleText = tr({ en: prop.title_en, ur: prop.title_ur });
+  const sizeStr = Number(prop.size_value) > 0 ? `${prop.size_value} ${unitMap[prop.size_unit] || prop.size_unit}` : '';
+  const features = prop.featuresList || [];
+  const desc = tr({ en: prop.description_en, ur: prop.description_ur });
+  const descParas = desc ? desc.split(/\n{2,}/) : [];
+%>
+<%- include('partials/head', { title: null }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero page-hero--compact">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <a href="<%= langUrl('/properties') %>"><%= t('nav.properties') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= titleText %></span>
+      </nav>
+      <span class="eyebrow eyebrow--gold"><%= prop.purpose === 'rent' ? t('property.forRent') : t('property.forSale') %></span>
+      <h1><%= titleText %></h1>
+      <p class="page-hero__loc">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <%= prop.area %>, <%= prop.city %>
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container prop-layout">
+      <div class="prop-main">
+        <!-- Gallery -->
+        <div class="gallery">
+          <div class="gallery__main">
+            <% const firstImg = images.length ? images[0].filename : null; %>
+            <img id="gallery-main" src="<%= imgSrc(firstImg) %>" alt="<%= titleText %>" width="900" height="600">
+            <span class="gallery__count"><%= images.length %>×</span>
+          </div>
+          <% if (images.length > 1) { %>
+          <div class="gallery__thumbs" role="list">
+            <% images.forEach(function (im, i) { %>
+              <button class="gallery__thumb <%= i === 0 ? 'is-active' : '' %>" type="button" data-src="<%= imgSrc(im.filename) %>" aria-label="Image <%= i + 1 %>">
+                <img src="<%= imgSrc(im.filename) %>" alt="" loading="lazy" width="120" height="80">
+              </button>
+            <% }) %>
+          </div>
+          <% } %>
+        </div>
+
+        <!-- Key info -->
+        <div class="prop-info card">
+          <div class="prop-info__top">
+            <div>
+              <span class="prop-price"><%= money(prop.price) %><% if (prop.purpose === 'rent') { %><small><%= t('property.perMonth') %></small><% } %></span>
+              <h2 class="prop-info__title"><%= titleText %></h2>
+              <p class="prop-info__loc">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <%= prop.area %>, <%= prop.city %>
+              </p>
+            </div>
+            <div class="prop-info__badges">
+              <span class="pill pill--<%= prop.purpose %>"><%= prop.purpose === 'rent' ? t('property.forRent') : t('property.forSale') %></span>
+              <% if (Number(prop.is_featured)) { %><span class="pill pill--gold">★ <%= t('property.featured') %></span><% } %>
+            </div>
+          </div>
+
+          <ul class="prop-specs">
+            <% if (sizeStr) { %>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M4 9h16"/></svg>
+              <span><strong><%= sizeStr %></strong><em><%= t('property.size') %></em></span>
+            </li>
+            <% } %>
+            <% if (Number(prop.beds) > 0) { %>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 14h18"/><path d="M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg>
+              <span><strong><%= prop.beds %></strong><em><%= t('property.beds') %></em></span>
+            </li>
+            <% } %>
+            <% if (Number(prop.baths) > 0) { %>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M6 12V6a2 2 0 0 1 4 0"/><path d="M6 19l-1 2M18 19l1 2"/></svg>
+              <span><strong><%= prop.baths %></strong><em><%= t('property.baths') %></em></span>
+            </li>
+            <% } %>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span><strong><%= prop.city %></strong><em><%= t('property.city') %></em></span>
+            </li>
+          </ul>
+
+          <div class="prop-meta">
+            <span><%= t('property.type') %>: <strong><%= t(({ plot: 'hero.quickPlots', house: 'hero.quickHouses', apartment: 'hero.quickApartments', commercial: 'hero.quickCommercial' })[prop.type] || 'hero.quickCommercial') %></strong></span>
+            <span><%= t('property.reference') %>: <strong dir="ltr">GEA-<%= String(prop.id).padStart(4, '0') %></strong></span>
+            <span><%= t('property.views') %>: <strong><%= prop.views %></strong></span>
+            <span><%= t('property.updated') %>: <strong><%= fmtDate(prop.updated_at) %></strong></span>
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div class="card">
+          <h3 class="card__title"><%= t('property.description') %></h3>
+          <div class="prose">
+            <% if (descParas.length) { %>
+              <% descParas.forEach(function (p) { %><p><%= p %></p><% }) %>
+            <% } else { %>
+              <p><%= t('common.loading') %></p>
+            <% } %>
+          </div>
+
+          <% if (features.length) { %>
+          <h3 class="card__title" style="margin-top:1.6rem"><%= t('property.features') %></h3>
+          <ul class="feature-list">
+            <% features.forEach(function (f) { %>
+              <li>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+                <%= f %>
+              </li>
+            <% }) %>
+          </ul>
+          <% } %>
+        </div>
+
+        <!-- Similar -->
+        <% if (similar.length) { %>
+        <div class="similar">
+          <h3 class="section__title section__title--sm"><%= t('property.similarTitle') %></h3>
+          <div class="p-grid p-grid--3">
+            <% similar.forEach(function (p) { %>
+              <%- include('partials/property-card', { p }) %>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="prop-side">
+        <div class="card card--accent" id="inquiry">
+          <h3 class="card__title"><%= t('property.inquireTitle') %></h3>
+          <p class="card__sub"><%= t('property.inquireText') %></p>
+
+          <% if (sent) { %>
+            <div class="alert alert--success">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5L20 7"/></svg>
+              <%= t('property.sentSuccess') %>
+            </div>
+          <% } %>
+
+          <form class="form" action="<%= langUrl('/properties/' + prop.slug + '/inquiry') %>" method="post">
+            <label class="field">
+              <span><%= t('property.name') %> *</span>
+              <input type="text" name="name" required maxlength="150" autocomplete="name">
+            </label>
+            <label class="field">
+              <span><%= t('property.email') %></span>
+              <input type="email" name="email" maxlength="200" autocomplete="email">
+            </label>
+            <label class="field">
+              <span><%= t('property.phone') %></span>
+              <input type="tel" name="phone" maxlength="50" autocomplete="tel" dir="ltr">
+            </label>
+            <label class="field">
+              <span><%= t('property.message') %> *</span>
+              <textarea name="message" rows="4" required maxlength="5000"><%= titleText %></textarea>
+            </label>
+            <button class="btn btn--primary btn--block" type="submit"><%= t('property.send') %></button>
+          </form>
+        </div>
+
+        <div class="card card--dark">
+          <h3 class="card__title"><%= t('contact.infoTitle') %></h3>
+          <ul class="side-contact">
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>
+              <a href="tel:<%= tr(site.phone).replace(/\s/g, '') %>" dir="ltr"><%= tr(site.phone) %></a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <a href="mailto:<%= tr(site.email) %>" dir="ltr"><%= tr(site.email) %></a>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span><%= tr(site.address) %></span>
+            </li>
+          </ul>
+          <a class="btn btn--gold btn--block" href="<%= langUrl('/contact') %>"><%= t('home.ctaBtn') %></a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

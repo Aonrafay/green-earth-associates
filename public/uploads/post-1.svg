@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="p0" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A2E1F"/>
+      <stop offset="1" stop-color="#1A8A61"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#p0)"/>
+  <circle cx="1030" cy="120" r="200" fill="#ffffff" opacity="0.06"/>
+  <circle cx="160" cy="580" r="240" fill="#ffffff" opacity="0.06"/>
+  <g stroke="#F6F7F4" stroke-width="5" fill="none" opacity="0.35" stroke-linecap="round">
+    <path d="M90 120 h300 M90 160 h220"/>
+    <path d="M900 540 h210 M960 580 h150"/>
+  </g>
+  <rect x="90" y="300" width="70" height="7" fill="#C9A227"/>
+  <text x="90" y="370" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#E6C767" letter-spacing="8">MARKET UPDATE</text>
+  <text x="90" y="450" font-family="Georgia, 'Times New Roman', serif" font-size="56" fill="#F6F7F4" font-weight="bold">Green Earth</text>
+  <text x="90" y="515" font-family="Georgia, 'Times New Roman', serif" font-size="56" fill="#F6F7F4" font-weight="bold">Associates</text>
+  <text x="90" y="600" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#F6F7F4" opacity="0.7" letter-spacing="4">MARKET INSIGHT</text>
+</svg>

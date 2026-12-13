@@ -1,0 +1,104 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= t('nav.properties') %></span>
+      </nav>
+      <span class="eyebrow eyebrow--gold"><%= t('listings.badge') %></span>
+      <h1><%= t('listings.title') %></h1>
+      <p><%= t('listings.subtitle') %></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <!-- Filters -->
+      <form class="filters" action="<%= langUrl('/properties') %>" method="get" role="search">
+        <div class="filters__row">
+          <label class="field">
+            <span><%= t('listings.purpose') %></span>
+            <select name="purpose">
+              <option value="" <%= !filters.purpose ? 'selected' : '' %>><%= t('blog.all') %></option>
+              <option value="sale" <%= filters.purpose === 'sale' ? 'selected' : '' %>><%= t('property.forSale') %></option>
+              <option value="rent" <%= filters.purpose === 'rent' ? 'selected' : '' %>><%= t('property.forRent') %></option>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('listings.type') %></span>
+            <select name="type">
+              <option value="" <%= !filters.type ? 'selected' : '' %>><%= t('hero.allTypes') %></option>
+              <option value="plot" <%= filters.type === 'plot' ? 'selected' : '' %>><%= t('hero.quickPlots') %></option>
+              <option value="house" <%= filters.type === 'house' ? 'selected' : '' %>><%= t('hero.quickHouses') %></option>
+              <option value="apartment" <%= filters.type === 'apartment' ? 'selected' : '' %>><%= t('hero.quickApartments') %></option>
+              <option value="commercial" <%= filters.type === 'commercial' ? 'selected' : '' %>><%= t('hero.quickCommercial') %></option>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('listings.city') %></span>
+            <select name="city">
+              <option value="" <%= !filters.city ? 'selected' : '' %>><%= t('hero.allCities') %></option>
+              <% cities.forEach(function (c) { %>
+                <option value="<%= c %>" <%= filters.city === c ? 'selected' : '' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('listings.minPrice') %></span>
+            <input type="number" name="minPrice" min="0" step="1000" placeholder="0" value="<%= filters.minPrice %>">
+          </label>
+          <label class="field">
+            <span><%= t('listings.maxPrice') %></span>
+            <input type="number" name="maxPrice" min="0" step="1000" placeholder="∞" value="<%= filters.maxPrice %>">
+          </label>
+          <label class="field field--search">
+            <span><%= t('blog.search') %></span>
+            <input type="search" name="q" placeholder="<%= t('listings.search') %>..." value="<%= filters.q %>">
+          </label>
+        </div>
+        <div class="filters__actions">
+          <button class="btn btn--primary" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <%= t('listings.search') %>
+          </button>
+          <a class="btn btn--ghost-dark" href="<%= langUrl('/properties') %>"><%= t('listings.clear') %></a>
+          <div class="filters__sort">
+            <label for="sort"><%= t('listings.sortLabel') %></label>
+            <select name="sort" id="sort" onchange="this.form.submit()">
+              <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>><%= t('listings.sortNewest') %></option>
+              <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>><%= t('listings.sortPriceAsc') %></option>
+              <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>><%= t('listings.sortPriceDesc') %></option>
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <!-- Results -->
+      <div class="results-bar">
+        <p><strong><%= total %></strong> <%= total === 1 ? t('listings.resultsOne') : t('listings.results') %></p>
+      </div>
+
+      <% if (rows.length) { %>
+        <div class="p-grid">
+          <% rows.forEach(function (p) { %>
+            <%- include('partials/property-card', { p }) %>
+          <% }) %>
+        </div>
+        <%- include('partials/pagination', { page, totalPages }) %>
+      <% } else { %>
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <h3><%= t('listings.noResults') %></h3>
+          <p><%= t('listings.noResultsText') %></p>
+          <a class="btn btn--primary" href="<%= langUrl('/properties') %>"><%= t('listings.clear') %></a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

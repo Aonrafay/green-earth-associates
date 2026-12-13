@@ -1,0 +1,122 @@
+<%- include('partials/shell-start', { pageTitle: t('admin.dashboard') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="greet">
+  <div>
+    <h2><%= t('admin.welcome') %>, <%= adminName || 'Admin' %> 👋</h2>
+    <p><%= t('admin.languageNote') %></p>
+  </div>
+  <a class="btn-admin btn-admin--primary" href="/admin/properties/new">+ <%= t('admin.addNew') %> <%= t('admin.properties') %></a>
+</div>
+
+<div class="stat-cards">
+  <div class="stat-card">
+    <span class="stat-card__icon stat-card__icon--green">
+      <svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>
+    </span>
+    <div>
+      <strong><%= stats.properties %></strong>
+      <span><%= t('admin.totalProperties') %></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__icon stat-card__icon--teal">
+      <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>
+    </span>
+    <div>
+      <strong><%= stats.published %></strong>
+      <span><%= t('admin.publishedProperties') %></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__icon stat-card__icon--gold">
+      <svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h8"/></svg>
+    </span>
+    <div>
+      <strong><%= stats.posts %></strong>
+      <span><%= t('admin.totalPosts') %></span>
+    </div>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__icon stat-card__icon--red">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>
+    </span>
+    <div>
+      <strong><%= stats.unread %></strong>
+      <span><%= t('admin.newInquiries') %></span>
+    </div>
+  </div>
+</div>
+
+<div class="panel-grid">
+  <!-- Recent inquiries -->
+  <section class="panel">
+    <div class="panel__head">
+      <h3><%= t('admin.recentInquiries') %></h3>
+      <a href="/admin/inquiries"><%= t('admin.viewAll') %> →</a>
+    </div>
+    <% if (recentInquiries.length) { %>
+    <table class="table">
+      <thead>
+        <tr>
+          <th><%= t('admin.from') %></th>
+          <th><%= t('admin.subject') %></th>
+          <th><%= t('admin.receivedOn') %></th>
+          <th><%= t('admin.status') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentInquiries.forEach(function (it) { %>
+        <tr class="row-click" data-href="/admin/inquiries/<%= it.id %>">
+          <td>
+            <strong><%= it.name %></strong>
+            <small dir="ltr"><%= it.email || it.phone || '—' %></small>
+          </td>
+          <td>
+            <%= it.subject || '—' %>
+            <% if (it.property_title) { %><small>🏠 <%= it.property_title %></small><% } %>
+          </td>
+          <td><%= fmtDate(it.created_at) %></td>
+          <td>
+            <% if (!it.is_read) { %><span class="tag tag--red"><%= t('admin.unread') %></span><% } %>
+            <% if (it.is_resolved) { %><span class="tag tag--green"><%= t('admin.resolved') %></span><% } else if (it.is_read) { %><span class="tag tag--gray"><%= t('admin.read') %></span><% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+    <% } else { %>
+      <p class="panel__empty"><%= t('admin.noInquiries') %></p>
+    <% } %>
+  </section>
+
+  <!-- Recent properties -->
+  <section class="panel">
+    <div class="panel__head">
+      <h3><%= t('admin.recentProperties') %></h3>
+      <a href="/admin/properties"><%= t('admin.viewAll') %> →</a>
+    </div>
+    <% if (recentProperties.length) { %>
+    <ul class="mini-list">
+      <% recentProperties.forEach(function (p) { %>
+      <li>
+        <a href="/admin/properties/<%= p.id %>/edit">
+          <span class="mini-list__title"><%= p.title_en %></span>
+          <span class="mini-list__meta"><%= p.city %> · <%= rawMoney(p.price) %> PKR</span>
+        </a>
+        <span class="tag <%= p.status === 'published' ? 'tag--green' : 'tag--gray' %>"><%= p.status === 'published' ? t('admin.published') : t('admin.draft') %></span>
+      </li>
+      <% }) %>
+    </ul>
+    <% } else { %>
+      <p class="panel__empty"><%= t('admin.noProperties') %></p>
+    <% } %>
+  </section>
+</div>
+
+<%- include('partials/shell-end') %>

@@ -1,0 +1,17 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="section">
+    <div class="container">
+      <div class="empty-state empty-state--page">
+        <span class="empty-state__code">!</span>
+        <h1><%= t('common.error') %></h1>
+        <p><%= message %></p>
+        <a class="btn btn--primary" href="<%= langUrl('/') %>"><%= t('notFound.btn') %></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

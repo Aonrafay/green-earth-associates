@@ -1,0 +1,74 @@
+<%
+  const body = tr({ en: post.body_en, ur: post.body_ur });
+  const paras = body ? body.split(/\n{2,}/) : [];
+  const titleText = tr({ en: post.title_en, ur: post.title_ur });
+%>
+<%- include('partials/head', { title: titleText }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <article class="article">
+    <header class="article__head page-hero page-hero--compact">
+      <div class="container container--narrow">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+          <span aria-hidden="true">/</span>
+          <a href="<%= langUrl('/blog') %>"><%= t('nav.blog') %></a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page"><%= post.category %></span>
+        </nav>
+        <span class="eyebrow eyebrow--gold"><%= post.category %></span>
+        <h1><%= titleText %></h1>
+        <div class="article__meta">
+          <time datetime="<%= post.published_at %>"><%= t('blog.publishedOn') %> <%= fmtDate(post.published_at) %></time>
+          <span>·</span>
+          <span><%= t('blog.byAdmin') %></span>
+        </div>
+      </div>
+    </header>
+
+    <div class="container container--narrow article__body">
+      <figure class="article__cover">
+        <img src="<%= imgSrc(post.cover_image) %>" alt="<%= titleText %>" width="1200" height="675">
+      </figure>
+
+      <div class="prose prose--lg">
+        <% paras.forEach(function (p) { %><p><%= p %></p><% }) %>
+      </div>
+
+      <div class="article__foot">
+        <a class="btn btn--outline" href="<%= langUrl('/blog') %>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+          <%= t('blog.backToBlog') %>
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <% if (related.length) { %>
+  <section class="section section--tint">
+    <div class="container">
+      <div class="section__head">
+        <div><h2 class="section__title section__title--sm"><%= t('blog.relatedTitle') %></h2></div>
+      </div>
+      <div class="post-grid">
+        <% related.forEach(function (rp) { %>
+          <article class="post-card">
+            <a class="post-card__media" href="<%= langUrl('/blog/' + rp.slug) %>" tabindex="-1" aria-hidden="true">
+              <img src="<%= imgSrc(rp.cover_image) %>" alt="" loading="lazy" width="600" height="338">
+              <span class="post-card__cat"><%= rp.category %></span>
+            </a>
+            <div class="post-card__body">
+              <time datetime="<%= rp.published_at %>"><%= fmtDate(rp.published_at) %></time>
+              <h3><a href="<%= langUrl('/blog/' + rp.slug) %>"><%= tr({ en: rp.title_en, ur: rp.title_ur }) %></a></h3>
+              <p><%= tr({ en: rp.excerpt_en, ur: rp.excerpt_ur }) %></p>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+  <% } %>
+</main>
+
+<%- include('partials/footer') %>

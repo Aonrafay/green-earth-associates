@@ -1,0 +1,49 @@
+<%- include('partials/shell-start', { pageTitle: t('admin.team') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <span></span>
+  <a class="btn-admin btn-admin--primary" href="/admin/team/new">+ <%= t('admin.addNew') %></a>
+</div>
+
+<section class="panel">
+  <% if (rows.length) { %>
+  <div class="team-admin-grid">
+    <% rows.forEach(function (m) { %>
+      <article class="team-admin-card">
+        <img src="<%= m.photo ? imgSrc(m.photo) : '/images/avatar.svg' %>" alt="" width="84" height="84" loading="lazy">
+        <div class="team-admin-card__info">
+          <strong><%= m.name_en %></strong>
+          <span><%= m.role_en %></span>
+          <small dir="ltr"><%= m.email || m.phone || '' %></small>
+          <% if (m.name_ur) { %><small dir="rtl"><%= m.name_ur %> — <%= m.role_ur || '' %></small><% } %>
+        </div>
+        <div class="team-admin-card__actions">
+          <a class="icon-btn icon-btn--edit" href="/admin/team/<%= m.id %>/edit" title="<%= t('admin.edit') %>">
+            <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>
+          </a>
+          <form action="/admin/team/<%= m.id %>/delete" method="post" class="inline-form"
+                data-confirm="<%= t('admin.confirmDelete') %>">
+            <button class="icon-btn icon-btn--delete" type="submit" title="<%= t('admin.delete') %>">
+              <svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/></svg>
+            </button>
+          </form>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+  <% } else { %>
+    <div class="panel__empty panel__empty--big">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 19c0-3 2.7-5 6-5s6 2 6 5"/></svg>
+      <p><%= t('admin.noTeam') %></p>
+      <a class="btn-admin btn-admin--primary" href="/admin/team/new">+ <%= t('admin.addNew') %></a>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/shell-end') %>

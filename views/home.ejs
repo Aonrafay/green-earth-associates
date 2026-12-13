@@ -1,0 +1,261 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="hero__bg" aria-hidden="true">
+      <img src="/images/hero-bg.svg" alt="" fetchpriority="high">
+      <div class="hero__overlay"></div>
+    </div>
+
+    <div class="container hero__content">
+      <p class="hero__badge">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>
+        <%= t('hero.badge') %>
+      </p>
+      <h1 class="hero__title"><%= tr(site.hero_title) || t('hero.title') %></h1>
+      <p class="hero__subtitle"><%= tr(site.hero_subtitle) || t('hero.subtitle') %></p>
+
+      <form class="hero__search" action="<%= langUrl('/properties') %>" method="get" role="search">
+        <div class="hero__tabs" role="tablist">
+          <button type="button" class="hero__tab is-active" data-purpose="sale" role="tab" aria-selected="true"><%= t('hero.buy') %></button>
+          <button type="button" class="hero__tab" data-purpose="rent" role="tab" aria-selected="false"><%= t('hero.rent') %></button>
+          <input type="hidden" name="purpose" value="sale" id="hero-purpose">
+        </div>
+        <div class="hero__fields">
+          <label class="hero__field">
+            <span><%= t('hero.city') %></span>
+            <select name="city">
+              <option value=""><%= t('hero.allCities') %></option>
+              <% cityRows.forEach(function (c) { %>
+                <option value="<%= c.city %>"><%= c.city %> (<%= c.c %>)</option>
+              <% }) %>
+            </select>
+          </label>
+          <label class="hero__field">
+            <span><%= t('hero.type') %></span>
+            <select name="type">
+              <option value=""><%= t('hero.allTypes') %></option>
+              <option value="plot"><%= t('hero.quickPlots') %></option>
+              <option value="house"><%= t('hero.quickHouses') %></option>
+              <option value="apartment"><%= t('hero.quickApartments') %></option>
+              <option value="commercial"><%= t('hero.quickCommercial') %></option>
+            </select>
+          </label>
+          <button class="hero__submit" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span><%= t('hero.search') %></span>
+          </button>
+        </div>
+      </form>
+
+      <div class="hero__quick">
+        <a href="<%= langUrl('/properties?type=plot') %>"><%= t('hero.quickPlots') %></a>
+        <a href="<%= langUrl('/properties?type=house') %>"><%= t('hero.quickHouses') %></a>
+        <a href="<%= langUrl('/properties?type=apartment') %>"><%= t('hero.quickApartments') %></a>
+        <a href="<%= langUrl('/properties?type=commercial') %>"><%= t('hero.quickCommercial') %></a>
+      </div>
+    </div>
+
+    <div class="hero__scroll" aria-hidden="true"><span></span></div>
+  </section>
+
+  <!-- ================= STATS ================= -->
+  <section class="stats" aria-label="Statistics">
+    <div class="container stats__grid">
+      <div class="stat">
+        <span class="stat__num" data-count="<%= years %>">0</span>
+        <span class="stat__label"><%= t('stats.years') %></span>
+      </div>
+      <div class="stat">
+        <span class="stat__num" data-count="<%= totalProperties %>">0</span>
+        <span class="stat__label"><%= t('stats.properties') %></span>
+      </div>
+      <div class="stat">
+        <span class="stat__num" data-count="<%= clients %>">0</span>
+        <span class="stat__label"><%= t('stats.clients') %></span>
+      </div>
+      <div class="stat">
+        <span class="stat__num" data-count="<%= cityRows.length %>">0</span>
+        <span class="stat__label"><%= t('stats.cities') %></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FEATURED ================= -->
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><%= t('home.featuredBadge') %></span>
+          <h2 class="section__title"><%= t('home.featuredTitle') %></h2>
+          <p class="section__sub"><%= t('home.featuredSubtitle') %></p>
+        </div>
+        <a class="btn btn--outline" href="<%= langUrl('/properties') %>">
+          <%= t('home.viewAll') %>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="p-grid">
+        <% featured.forEach(function (p) { %>
+          <%- include('partials/property-card', { p }) %>
+        <% }) %>
+      </div>
+
+      <% if (!featured.length) { %>
+        <p class="empty"><%= t('listings.noResultsText') %></p>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- ================= WHY US ================= -->
+  <section class="section section--tint">
+    <div class="container">
+      <div class="section__head section__head--center">
+        <div>
+          <span class="eyebrow"><%= t('home.whyBadge') %></span>
+          <h2 class="section__title"><%= t('home.whyTitle') %></h2>
+          <p class="section__sub"><%= t('home.whySubtitle') %></p>
+        </div>
+      </div>
+
+      <div class="why-grid">
+        <article class="why-card">
+          <div class="why-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8.4 8 9 4.6-.6 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <h3><%= t('home.why1Title') %></h3>
+          <p><%= t('home.why1Text') %></p>
+        </article>
+        <article class="why-card">
+          <div class="why-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5"/><path d="M4 19h16"/><path d="m7 15 4-5 3 3 5-7"/></svg>
+          </div>
+          <h3><%= t('home.why2Title') %></h3>
+          <p><%= t('home.why2Text') %></p>
+        </article>
+        <article class="why-card">
+          <div class="why-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><path d="M17 7c0-1.7-2.2-3-5-3s-5 1.3-5 3 2.2 3 5 3 5 1.3 5 3-2.2 3-5 3-5-1.3-5-3"/></svg>
+          </div>
+          <h3><%= t('home.why3Title') %></h3>
+          <p><%= t('home.why3Text') %></p>
+        </article>
+        <article class="why-card">
+          <div class="why-card__icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12a4 4 0 1 1 8 0v1"/><circle cx="12" cy="12" r="9"/><path d="M12 16v2"/></svg>
+          </div>
+          <h3><%= t('home.why4Title') %></h3>
+          <p><%= t('home.why4Text') %></p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AREAS ================= -->
+  <section class="section">
+    <div class="container">
+      <div class="section__head section__head--center">
+        <div>
+          <span class="eyebrow"><%= t('nav.properties') %></span>
+          <h2 class="section__title"><%= t('home.areasTitle') %></h2>
+          <p class="section__sub"><%= t('home.areasSubtitle') %></p>
+        </div>
+      </div>
+      <div class="areas">
+        <% cityRows.forEach(function (c) { %>
+          <a class="area-chip" href="<%= langUrl('/properties?city=' + encodeURIComponent(c.city)) %>">
+            <span class="area-chip__name"><%= c.city %></span>
+            <span class="area-chip__count"><%= c.c %> <%= t('home.listingCount') %></span>
+          </a>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TESTIMONIALS ================= -->
+  <section class="section section--dark">
+    <div class="container">
+      <div class="section__head section__head--center section__head--light">
+        <div>
+          <span class="eyebrow eyebrow--gold"><%= t('home.testimonialsBadge') %></span>
+          <h2 class="section__title"><%= t('home.testimonialsTitle') %></h2>
+          <p class="section__sub"><%= t('home.testimonialsSubtitle') %></p>
+        </div>
+      </div>
+      <div class="t-grid">
+        <% testimonials.forEach(function (tm) { %>
+          <figure class="t-card">
+            <svg class="t-card__quote" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h5v5c0 3-2 5-5 5V15c1.1 0 2-.9 2-2H7zm9 0h5v5c0 3-2 5-5 5V15c1.1 0 2-.9 2-2h-2z"/></svg>
+            <blockquote><%= tr({ en: tm.text_en, ur: tm.text_ur }) %></blockquote>
+            <figcaption>
+              <span class="t-card__avatar" aria-hidden="true"><%= (tm.name_en || '?').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2) %></span>
+              <span>
+                <strong><%= tr({ en: tm.name_en, ur: tm.name_ur }) %></strong>
+                <em><%= tr({ en: tm.role_en, ur: tm.role_ur }) %></em>
+              </span>
+            </figcaption>
+          </figure>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BLOG ================= -->
+  <section class="section">
+    <div class="container">
+      <div class="section__head">
+        <div>
+          <span class="eyebrow"><%= t('home.blogBadge') %></span>
+          <h2 class="section__title"><%= t('home.blogTitle') %></h2>
+          <p class="section__sub"><%= t('home.blogSubtitle') %></p>
+        </div>
+        <a class="btn btn--outline" href="<%= langUrl('/blog') %>">
+          <%= t('home.readMore') %>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+
+      <div class="post-grid">
+        <% latestPosts.forEach(function (post) { %>
+          <article class="post-card">
+            <a class="post-card__media" href="<%= langUrl('/blog/' + post.slug) %>" tabindex="-1" aria-hidden="true">
+              <img src="<%= imgSrc(post.cover_image) %>" alt="" loading="lazy" width="600" height="338">
+              <span class="post-card__cat"><%= post.category %></span>
+            </a>
+            <div class="post-card__body">
+              <time datetime="<%= post.published_at %>"><%= fmtDate(post.published_at) %></time>
+              <h3><a href="<%= langUrl('/blog/' + post.slug) %>"><%= tr({ en: post.title_en, ur: post.title_ur }) %></a></h3>
+              <p><%= tr({ en: post.excerpt_en, ur: post.excerpt_ur }) %></p>
+              <a class="link-arrow" href="<%= langUrl('/blog/' + post.slug) %>">
+                <%= t('home.readMore') %>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <section class="cta">
+    <div class="container cta__inner">
+      <div class="cta__text">
+        <h2><%= t('home.ctaTitle') %></h2>
+        <p><%= t('home.ctaText') %></p>
+      </div>
+      <div class="cta__actions">
+        <a class="btn btn--gold" href="<%= langUrl('/contact') %>"><%= t('home.ctaBtn') %></a>
+        <a class="btn btn--ghost" href="tel:<%= tr(site.phone).replace(/\s/g, '') %>">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg>
+          <%= t('home.ctaCall') %>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,182 @@
+<%
+  const editing = !!prop;
+  const action = editing ? `/admin/properties/${prop.id}/edit` : '/admin/properties/new';
+  const unitMap = { marla: 'Marla', kanal: 'Kanal', sqft: 'Sq Ft', sqyd: 'Sq Yd' };
+  let featuresStr = '';
+  if (prop && prop.features) {
+    try { featuresStr = (JSON.parse(prop.features) || []).join(', '); } catch (e) { featuresStr = ''; }
+  }
+%>
+<%- include('partials/shell-start', { pageTitle: editing ? t('admin.edit') + ' — ' + prop.title_en : t('admin.addNew') + ' — ' + t('admin.properties') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <a class="btn-admin btn-admin--ghost" href="/admin/properties">← <%= t('admin.back') %></a>
+</div>
+
+<form class="form-admin" action="<%= action %>" method="post" enctype="multipart/form-data">
+  <div class="form-grid">
+    <!-- Main column -->
+    <div class="form-col">
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.title') %></h3></div>
+        <div class="form-body">
+          <label class="afield">
+            <span><%= t('admin.titleEn') %> *</span>
+            <input type="text" name="title_en" required maxlength="255" value="<%= prop ? prop.title_en : '' %>">
+          </label>
+          <label class="afield">
+            <span><%= t('admin.titleUr') %></span>
+            <input type="text" name="title_ur" maxlength="255" dir="rtl" value="<%= prop && prop.title_ur ? prop.title_ur : '' %>">
+          </label>
+          <label class="afield">
+            <span><%= t('admin.slug') %></span>
+            <input type="text" name="slug" maxlength="200" placeholder="<%= t('admin.slugHint') %>" value="<%= prop ? prop.slug : '' %>">
+          </label>
+          <div class="afield-row">
+            <label class="afield">
+              <span><%= t('admin.descriptionEn') %></span>
+              <textarea name="description_en" rows="6"><%= prop && prop.description_en ? prop.description_en : '' %></textarea>
+            </label>
+            <label class="afield">
+              <span><%= t('admin.descriptionUr') %></span>
+              <textarea name="description_ur" rows="6" dir="rtl"><%= prop && prop.description_ur ? prop.description_ur : '' %></textarea>
+            </label>
+          </div>
+          <label class="afield">
+            <span><%= t('admin.features') %></span>
+            <input type="text" name="features" placeholder="Corner Plot, Park Facing, Clear Title" value="<%= featuresStr %>">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.properties') %></h3></div>
+        <div class="form-body">
+          <div class="afield-row afield-row--3">
+            <label class="afield">
+              <span><%= t('admin.purpose') %></span>
+              <select name="purpose">
+                <option value="sale" <%= prop && prop.purpose === 'sale' ? 'selected' : '' %>><%= t('property.forSale') %></option>
+                <option value="rent" <%= prop && prop.purpose === 'rent' ? 'selected' : '' %>><%= t('property.forRent') %></option>
+              </select>
+            </label>
+            <label class="afield">
+              <span><%= t('admin.type') %></span>
+              <select name="type">
+                <option value="plot" <%= prop && prop.type === 'plot' ? 'selected' : '' %>>Plot</option>
+                <option value="house" <%= prop && prop.type === 'house' ? 'selected' : '' %>>House</option>
+                <option value="apartment" <%= prop && prop.type === 'apartment' ? 'selected' : '' %>>Apartment</option>
+                <option value="commercial" <%= prop && prop.type === 'commercial' ? 'selected' : '' %>>Commercial</option>
+              </select>
+            </label>
+            <label class="afield">
+              <span><%= t('admin.price') %> *</span>
+              <input type="number" name="price" min="0" step="1000" required value="<%= prop ? prop.price : '' %>">
+            </label>
+          </div>
+          <div class="afield-row afield-row--3">
+            <label class="afield">
+              <span><%= t('admin.city') %></span>
+              <input type="text" name="city" maxlength="100" list="city-list" value="<%= prop ? prop.city : '' %>">
+              <datalist id="city-list">
+                <option>Lahore</option><option>Islamabad</option><option>Karachi</option>
+                <option>Multan</option><option>Gujranwala</option><option>Bahawalpur</option>
+                <option>Rawalpindi</option><option>Peshawar</option><option>Quetta</option>
+              </datalist>
+            </label>
+            <label class="afield">
+              <span><%= t('admin.area') %></span>
+              <input type="text" name="area" maxlength="180" placeholder="DHA Phase 9 Prism · Sector C" value="<%= prop ? prop.area : '' %>">
+            </label>
+            <label class="afield">
+              <span><%= t('admin.sizeValue') %></span>
+              <input type="number" name="size_value" min="0" step="0.5" value="<%= prop && prop.size_value ? prop.size_value : '' %>">
+            </label>
+          </div>
+          <div class="afield-row afield-row--3">
+            <label class="afield">
+              <span><%= t('admin.sizeUnit') %></span>
+              <select name="size_unit">
+                <% Object.keys(unitMap).forEach(function (u) { %>
+                  <option value="<%= u %>" <%= prop && prop.size_unit === u ? 'selected' : (!prop && u === 'marla' ? 'selected' : '') %>><%= unitMap[u] %></option>
+                <% }) %>
+              </select>
+            </label>
+            <label class="afield">
+              <span><%= t('admin.beds') %></span>
+              <input type="number" name="beds" min="0" max="50" value="<%= prop ? prop.beds : 0 %>">
+            </label>
+            <label class="afield">
+              <span><%= t('admin.baths') %></span>
+              <input type="number" name="baths" min="0" max="50" value="<%= prop ? prop.baths : 0 %>">
+            </label>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Side column -->
+    <div class="form-col form-col--side">
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.status') %></h3></div>
+        <div class="form-body">
+          <label class="afield">
+            <span><%= t('admin.status') %></span>
+            <select name="status">
+              <option value="published" <%= !prop || prop.status === 'published' ? 'selected' : '' %>><%= t('admin.published') %></option>
+              <option value="draft" <%= prop && prop.status === 'draft' ? 'selected' : '' %>><%= t('admin.draft') %></option>
+            </select>
+          </label>
+          <label class="afield afield--check">
+            <input type="checkbox" name="is_featured" <%= prop && Number(prop.is_featured) ? 'checked' : '' %>>
+            <span><%= t('admin.featured') %></span>
+          </label>
+          <div class="form-actions">
+            <button class="btn-admin btn-admin--primary btn-admin--block" type="submit">
+              <%= editing ? t('admin.save') : t('admin.create') %>
+            </button>
+            <a class="btn-admin btn-admin--ghost btn-admin--block" href="/admin/properties"><%= t('admin.cancel') %></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__head"><h3><%= t('admin.images') %></h3></div>
+        <div class="form-body">
+          <p class="hint"><%= t('admin.imagesHint') %></p>
+
+          <% if (images.length) { %>
+          <ul class="img-manager">
+            <% images.forEach(function (im) { %>
+            <li>
+              <img src="<%= imgSrc(im.filename) %>" alt="" width="76" height="56" loading="lazy">
+              <label class="img-manager__primary">
+                <input type="radio" name="primary" value="<%= im.filename %>" <%= Number(im.is_primary) ? 'checked' : '' %>>
+                <span><%= t('admin.primaryImage') %></span>
+              </label>
+              <label class="img-manager__remove">
+                <input type="checkbox" name="removeImages" value="<%= im.filename %>">
+                <span><%= t('admin.removeImage') %></span>
+              </label>
+            </li>
+            <% }) %>
+          </ul>
+          <% } %>
+
+          <label class="afield">
+            <span><%= t('admin.images') %> <em>(<%= t('admin.optional') %>)</em></span>
+            <input type="file" name="images" accept="image/*" multiple>
+          </label>
+        </div>
+      </section>
+    </div>
+  </div>
+</form>
+
+<%- include('partials/shell-end') %>

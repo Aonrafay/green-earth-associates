@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Green landscape with homes">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0B3A28"/>
+      <stop offset="0.55" stop-color="#146A4C"/>
+      <stop offset="1" stop-color="#2FA574"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E6C767" stop-opacity="0.85"/>
+      <stop offset="0.45" stop-color="#C9A227" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#C9A227" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F6F7F4" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#F6F7F4" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky -->
+  <rect width="1600" height="900" fill="url(#sky)"/>
+
+  <!-- Sun -->
+  <circle cx="1240" cy="250" r="330" fill="url(#sunGlow)"/>
+  <circle cx="1240" cy="250" r="86" fill="#E6C767" opacity="0.92"/>
+
+  <!-- Clouds -->
+  <g fill="#F6F7F4" opacity="0.10">
+    <ellipse cx="330" cy="180" rx="180" ry="42"/>
+    <ellipse cx="430" cy="150" rx="120" ry="34"/>
+    <ellipse cx="980" cy="120" rx="200" ry="36"/>
+    <ellipse cx="1420" cy="420" rx="170" ry="34"/>
+  </g>
+
+  <!-- Birds -->
+  <g stroke="#F6F7F4" stroke-width="3" fill="none" opacity="0.5" stroke-linecap="round">
+    <path d="M560 240 q14 -12 28 0 q14 -12 28 0"/>
+    <path d="M640 290 q10 -9 20 0 q10 -9 20 0"/>
+    <path d="M500 320 q8 -7 16 0 q8 -7 16 0"/>
+  </g>
+
+  <!-- Far hills -->
+  <path d="M0 560 C 180 470 340 520 520 480 C 700 440 820 500 1000 470 C 1180 440 1360 500 1600 450 L1600 900 L0 900 Z" fill="#1E7A57"/>
+
+  <!-- Mid hills -->
+  <path d="M0 650 C 220 570 420 640 640 600 C 860 560 1040 640 1260 600 C 1420 572 1520 610 1600 590 L1600 900 L0 900 Z" fill="#146A4C"/>
+
+  <!-- Mist band -->
+  <rect x="0" y="540" width="1600" height="130" fill="url(#mist)"/>
+
+  <!-- Village on mid hills -->
+  <g opacity="0.95">
+    <!-- houses row -->
+    <g fill="#0A2E1F">
+      <path d="M250 618 l38 -30 l38 30 v46 h-76 z"/>
+      <path d="M360 628 l32 -26 l32 26 v40 h-64 z"/>
+      <path d="M1120 604 l40 -32 l40 32 v48 h-80 z"/>
+      <path d="M1240 618 l34 -27 l34 27 v42 h-68 z"/>
+      <path d="M860 636 l30 -24 l30 24 v38 h-60 z"/>
+    </g>
+    <!-- windows -->
+    <g fill="#E6C767" opacity="0.9">
+      <rect x="276" y="626" width="14" height="14" rx="2"/>
+      <rect x="304" y="626" width="14" height="14" rx="2"/>
+      <rect x="378" y="636" width="12" height="12" rx="2"/>
+      <rect x="400" y="636" width="12" height="12" rx="2"/>
+      <rect x="1146" y="612" width="14" height="14" rx="2"/>
+      <rect x="1174" y="612" width="14" height="14" rx="2"/>
+      <rect x="1258" y="626" width="13" height="13" rx="2"/>
+      <rect x="1280" y="626" width="13" height="13" rx="2"/>
+      <rect x="876" y="644" width="12" height="12" rx="2"/>
+      <rect x="898" y="644" width="12" height="12" rx="2"/>
+    </g>
+  </g>
+
+  <!-- Trees -->
+  <g fill="#0A2E1F">
+    <g transform="translate(150 590)">
+      <rect x="-4" y="46" width="8" height="34" rx="3"/>
+      <circle cx="0" cy="34" r="30"/>
+      <circle cx="-22" cy="48" r="20"/>
+      <circle cx="22" cy="48" r="20"/>
+    </g>
+    <g transform="translate(540 610)">
+      <rect x="-4" y="42" width="8" height="32" rx="3"/>
+      <circle cx="0" cy="30" r="27"/>
+      <circle cx="-20" cy="44" r="18"/>
+      <circle cx="20" cy="44" r="18"/>
+    </g>
+    <g transform="translate(760 624)">
+      <rect x="-3" y="36" width="6" height="28" rx="3"/>
+      <circle cx="0" cy="26" r="23"/>
+      <circle cx="-17" cy="38" r="15"/>
+      <circle cx="17" cy="38" r="15"/>
+    </g>
+    <g transform="translate(1420 600)">
+      <rect x="-4" y="44" width="8" height="32" rx="3"/>
+      <circle cx="0" cy="32" r="28"/>
+      <circle cx="-21" cy="46" r="19"/>
+      <circle cx="21" cy="46" r="19"/>
+    </g>
+  </g>
+
+  <!-- Near hill -->
+  <path d="M0 760 C 260 700 520 780 800 740 C 1080 700 1340 780 1600 730 L1600 900 L0 900 Z" fill="#0A2E1F"/>
+
+  <!-- Foreground path & grass -->
+  <path d="M700 900 C 740 840 860 820 900 770 C 930 732 920 710 980 690" stroke="#C9A227" stroke-width="5" fill="none" opacity="0.35" stroke-dasharray="2 18" stroke-linecap="round"/>
+  <g stroke="#1E7A57" stroke-width="4" stroke-linecap="round" opacity="0.7">
+    <path d="M80 880 q6 -26 2 -40"/>
+    <path d="M120 890 q8 -30 4 -46"/>
+    <path d="M1480 878 q-6 -26 -2 -40"/>
+    <path d="M1440 892 q-8 -30 -4 -46"/>
+  </g>
+</svg>

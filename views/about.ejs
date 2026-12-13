@@ -1,0 +1,127 @@
+<%
+  const story = tr(site.about) || '';
+  const storyParas = story ? story.split(/\n{2,}/) : [];
+  const values = t('about.values');
+  const valueList = Array.isArray(values) ? values : [];
+%>
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= t('nav.about') %></span>
+      </nav>
+      <span class="eyebrow eyebrow--gold"><%= t('about.badge') %></span>
+      <h1><%= t('about.title') %></h1>
+      <p><%= t('about.subtitle') %></p>
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="section">
+    <div class="container split">
+      <div class="split__text">
+        <span class="eyebrow"><%= t('about.storyTitle') %></span>
+        <h2 class="section__title"><%= t('about.title') %></h2>
+        <div class="prose">
+          <% if (storyParas.length) { %>
+            <% storyParas.forEach(function (p) { %><p><%= p %></p><% }) %>
+          <% } else { %>
+            <p><%= t('about.storyP1') %></p>
+            <p><%= t('about.storyP2') %></p>
+          <% } %>
+        </div>
+        <div class="mini-stats">
+          <div><strong data-count="<%= years %>"><%= years %></strong><span><%= t('about.yearsIn') %></span></div>
+          <div><strong data-count="<%= propertyCount %>"><%= propertyCount %></strong><span><%= t('stats.properties') %></span></div>
+          <div><strong data-count="12">12</strong><span><%= t('about.projectsServed') %></span></div>
+        </div>
+      </div>
+      <div class="split__media">
+        <img src="/images/about-art.svg" alt="" width="640" height="520" loading="lazy">
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission / Vision -->
+  <section class="section section--tint">
+    <div class="container mv-grid">
+      <article class="mv-card">
+        <div class="mv-card__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        </div>
+        <h3><%= t('about.missionTitle') %></h3>
+        <p><%= t('about.missionText') %></p>
+      </article>
+      <article class="mv-card">
+        <div class="mv-card__icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h3><%= t('about.visionTitle') %></h3>
+        <p><%= t('about.visionText') %></p>
+      </article>
+    </div>
+
+    <div class="container">
+      <div class="section__head section__head--center">
+        <div><h2 class="section__title"><%= t('about.valuesTitle') %></h2></div>
+      </div>
+      <div class="values-grid">
+        <% valueList.forEach(function (v, i) { %>
+          <article class="value-card">
+            <span class="value-card__num"><%= String(i + 1).padStart(2, '0') %></span>
+            <h3><%= v.title %></h3>
+            <p><%= v.text %></p>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="section">
+    <div class="container">
+      <div class="section__head section__head--center">
+        <div>
+          <span class="eyebrow"><%= t('about.teamTitle') %></span>
+          <h2 class="section__title"><%= t('about.teamTitle') %></h2>
+          <p class="section__sub"><%= t('about.teamSubtitle') %></p>
+        </div>
+      </div>
+      <div class="team-grid">
+        <% team.forEach(function (m) { %>
+          <article class="team-card">
+            <div class="team-card__photo">
+              <img src="<%= m.photo ? imgSrc(m.photo) : '/images/avatar.svg' %>" alt="<%= tr({ en: m.name_en, ur: m.name_ur }) %>" width="220" height="220" loading="lazy">
+            </div>
+            <h3><%= tr({ en: m.name_en, ur: m.name_ur }) %></h3>
+            <p class="team-card__role"><%= tr({ en: m.role_en, ur: m.role_ur }) %></p>
+            <div class="team-card__links">
+              <% if (m.phone) { %><a href="tel:<%= m.phone.replace(/\s/g, '') %>" aria-label="Phone"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2.2 2A16 16 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg></a><% } %>
+              <% if (m.email) { %><a href="mailto:<%= m.email %>" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></a><% } %>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="container cta__inner">
+      <div class="cta__text">
+        <h2><%= t('home.ctaTitle') %></h2>
+        <p><%= t('home.ctaText') %></p>
+      </div>
+      <div class="cta__actions">
+        <a class="btn btn--gold" href="<%= langUrl('/contact') %>"><%= t('home.ctaBtn') %></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

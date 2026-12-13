@@ -1,0 +1,10 @@
+node_modules/
+data/*.sqlite
+data/*.sqlite-journal
+.env
+.vercel/
+public/uploads/*
+!public/uploads/.gitkeep
+# Seed-generated artwork must ship with the repo (Vercel has a read-only FS)
+!public/uploads/*.svg
+npm-debug.log*

@@ -1,0 +1,33 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= title %></span>
+      </nav>
+      <h1><%= title %></h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="card prose">
+        <% if (page === 'privacy') { %>
+          <p><%= lang === 'ur' ? 'گرین ارتھ ایسوسی ایٹس آپ کی رازداری کی قدر کرتا ہے۔ یہ صفحہ بتاتا ہے کہ ہم آپ کی معلومات کو کیسے جمع، استعمال اور محفوظ رکھتے ہیں۔' : 'Green Earth Associates values your privacy. This page explains how we collect, use and protect your information.' %></p>
+          <h3><%= lang === 'ur' ? 'ہم کیا معلومات جمع کرتے ہیں' : 'Information we collect' %></h3>
+          <p><%= lang === 'ur' ? 'جب آپ ہماری ویب سائٹ پر فارم بھرتے ہیں تو ہم آپ کا نام، ای میل، فون نمبر اور پیغام جمع کرتے ہیں۔ یہ معلومات صرف آپ سے رابطہ کرنے اور آپ کی درخواست کو پورا کرنے کے لیے استعمال ہوتی ہیں۔' : 'When you fill out a form on our website we collect your name, email, phone number and message. This information is used only to contact you and fulfil your request.' %></p>
+          <h3><%= lang === 'ur' ? 'كوکیز اور اینالیٹکس' : 'Cookies & analytics' %></h3>
+          <p><%= lang === 'ur' ? 'ہم بنیادی ویب سائٹ فعالیت کے لیے سیشن کوکیز استعمال کرتے ہیں۔ ہم آپ کی اجازت کے بغیر تیسرے فریق کی تبلیغاتی کوکیز نہیں لگاتے۔' : 'We use session cookies for basic website operation. We do not set third-party advertising cookies without your consent.' %></p>
+          <h3><%= lang === 'ur' ? 'رابطہ' : 'Contact' %></h3>
+          <p><%= lang === 'ur' ? 'رازداری سے متعلق کسی بھی سوال کے لیے ہمیں ای میل کریں:' : 'For any privacy-related questions, email us at:' %> <a href="mailto:<%= tr(site.email) %>" dir="ltr"><%= tr(site.email) %></a></p>
+        <% } %>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,101 @@
+<%
+  const labels = {
+    company_name: 'Company Name',
+    tagline: 'Tagline',
+    phone: 'Phone',
+    whatsapp: 'WhatsApp Number',
+    email: 'Email',
+    address: 'Address',
+    hours: 'Working Hours',
+    hero_title: 'Hero Title',
+    hero_subtitle: 'Hero Subtitle',
+    about: 'About Text',
+    facebook: 'Facebook URL',
+    twitter: 'X / Twitter URL',
+    instagram: 'Instagram URL',
+    youtube: 'YouTube URL',
+    logo: 'Site Logo'
+  };
+  const groups = [
+    { title: t('admin.companyInfo'), keys: ['company_name', 'tagline'] },
+    { title: t('admin.contactInfo'), keys: ['address', 'phone', 'whatsapp', 'email', 'hours'] },
+    { title: t('admin.heroSection'), keys: ['hero_title', 'hero_subtitle'] },
+    { title: t('admin.aboutSection'), keys: ['about'] },
+    { title: t('admin.socialLinks'), keys: ['facebook', 'twitter', 'instagram', 'youtube'] }
+  ];
+  const byKey = {};
+  rows.forEach(function (r) { byKey[r.skey] = r; });
+  const logoRow = byKey['logo'];
+%>
+<%- include('partials/shell-start', { pageTitle: t('admin.settings') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<form class="form-admin" action="/admin/settings" method="post" enctype="multipart/form-data">
+  <div class="settings-grid">
+    <% groups.forEach(function (g) { %>
+      <section class="panel">
+        <div class="panel__head"><h3><%= g.title %></h3></div>
+        <div class="form-body">
+          <% g.keys.forEach(function (key) {
+               const row = byKey[key];
+               if (!row) return;
+               const single = singleKeys.includes(key); %>
+            <div class="afield">
+              <span><%= labels[key] || key %></span>
+              <% if (single) { %>
+                <input type="text" name="en_<%= key %>" value="<%= row.value_en || '' %>" dir="ltr"
+                       placeholder="<%= key === 'facebook' || key === 'twitter' || key === 'instagram' || key === 'youtube' ? 'https://...' : '' %>">
+              <% } else { %>
+                <div class="afield-row">
+                  <label class="afield afield--lang">
+                    <em><%= t('admin.labelEn') %></em>
+                    <% if (key === 'about' || key === 'hero_subtitle') { %>
+                      <textarea name="en_<%= key %>" rows="4"><%= row.value_en || '' %></textarea>
+                    <% } else { %>
+                      <input type="text" name="en_<%= key %>" value="<%= row.value_en || '' %>">
+                    <% } %>
+                  </label>
+                  <label class="afield afield--lang">
+                    <em><%= t('admin.labelUr') %></em>
+                    <% if (key === 'about' || key === 'hero_subtitle') { %>
+                      <textarea name="ur_<%= key %>" rows="4" dir="rtl"><%= row.value_ur || '' %></textarea>
+                    <% } else { %>
+                      <input type="text" name="ur_<%= key %>" value="<%= row.value_ur || '' %>" dir="rtl">
+                    <% } %>
+                  </label>
+                </div>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+    <% }) %>
+
+    <section class="panel">
+      <div class="panel__head"><h3><%= t('admin.siteSection') %></h3></div>
+      <div class="form-body">
+        <% if (logoRow && logoRow.value_en) { %>
+        <div class="cover-preview">
+          <img src="<%= imgSrc(logoRow.value_en) %>" alt="Logo" width="64" height="64">
+        </div>
+        <% } %>
+        <label class="afield">
+          <span>Upload logo <em>(<%= t('admin.optional') %>)</em></span>
+          <input type="file" name="logo" accept="image/*">
+        </label>
+        <p class="hint">Recommended: square PNG/SVG, at least 200×200 px.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="settings-save">
+    <button class="btn-admin btn-admin--primary btn-admin--lg" type="submit"><%= t('admin.save') %></button>
+  </div>
+</form>
+
+<%- include('partials/shell-end') %>

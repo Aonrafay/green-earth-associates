@@ -1,0 +1,48 @@
+<%
+  const unitMap = { marla: 'Marla', kanal: 'Kanal', sqft: 'Sq Ft', sqyd: 'Sq Yd' };
+  const sizeStr = Number(p.size_value) > 0 ? `${p.size_value} ${unitMap[p.size_unit] || p.size_unit}` : '';
+  const titleText = tr({ en: p.title_en, ur: p.title_ur });
+  const purposeLabel = p.purpose === 'rent' ? t('property.forRent') : t('property.forSale');
+%>
+<article class="p-card">
+  <a class="p-card__media" href="<%= langUrl('/properties/' + p.slug) %>" tabindex="-1" aria-hidden="true">
+    <% if (p.cover) { %>
+      <img src="<%= imgSrc(p.cover) %>" alt="" loading="lazy" width="600" height="400">
+    <% } else { %>
+      <img src="/images/placeholder.svg" alt="" loading="lazy" width="600" height="400">
+    <% } %>
+    <span class="p-card__purpose p-card__purpose--<%= p.purpose %>"><%= purposeLabel %></span>
+    <% if (Number(p.is_featured)) { %><span class="p-card__star" title="<%= t('property.featured') %>">★</span><% } %>
+    <span class="p-card__price"><%= money(p.price) %><% if (p.purpose === 'rent') { %><small><%= t('property.perMonth') %></small><% } %></span>
+  </a>
+
+  <div class="p-card__body">
+    <h3 class="p-card__title">
+      <a href="<%= langUrl('/properties/' + p.slug) %>"><%= titleText %></a>
+    </h3>
+    <p class="p-card__loc">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-5.6-7-11a7 7 0 1 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span><%= p.area %><% if (p.city) { %>, <%= p.city %><% } %></span>
+    </p>
+    <ul class="p-card__meta">
+      <% if (Number(p.beds) > 0) { %>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6"/><path d="M3 14h18"/><path d="M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/></svg>
+        <span><strong><%= p.beds %></strong> <%= t('property.beds') %></span>
+      </li>
+      <% } %>
+      <% if (Number(p.baths) > 0) { %>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M6 12V6a2 2 0 0 1 4 0"/><path d="M6 19l-1 2M18 19l1 2"/></svg>
+        <span><strong><%= p.baths %></strong> <%= t('property.baths') %></span>
+      </li>
+      <% } %>
+      <% if (sizeStr) { %>
+      <li>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 4v16M4 9h16"/></svg>
+        <span><strong><%= sizeStr %></strong></span>
+      </li>
+      <% } %>
+    </ul>
+  </div>
+</article>

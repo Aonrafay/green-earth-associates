@@ -1,0 +1,71 @@
+<%- include('partials/shell-start', { pageTitle: t('admin.inquiries') + ' — ' + item.name }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <a class="btn-admin btn-admin--ghost" href="/admin/inquiries">← <%= t('admin.back') %></a>
+</div>
+
+<div class="detail-grid">
+  <section class="panel">
+    <div class="panel__head">
+      <h3><%= item.subject || t('admin.message') %></h3>
+      <div>
+        <% if (!item.is_read) { %><span class="tag tag--red"><%= t('admin.unread') %></span><% } %>
+        <% if (item.is_resolved) { %><span class="tag tag--green"><%= t('admin.resolved') %></span><% } %>
+      </div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-msg"><p><%= item.message %></p></div>
+      <div class="detail-meta">
+        <div><span><%= t('admin.from') %></span><strong><%= item.name %></strong></div>
+        <div><span><%= t('admin.email') %></span><strong dir="ltr"><%= item.email || '—' %></strong></div>
+        <div><span><%= t('admin.phone') %></span><strong dir="ltr"><%= item.phone || '—' %></strong></div>
+        <div><span><%= t('admin.receivedOn') %></span><strong><%= fmtDate(item.created_at) %></strong></div>
+        <% if (item.property_title) { %>
+        <div class="detail-meta__full">
+          <span><%= t('admin.regarding') %></span>
+          <strong>
+            <% if (item.property_slug) { %>
+              <a href="/properties/<%= item.property_slug %>" target="_blank" rel="noopener"><%= item.property_title %> ↗</a>
+            <% } else { %>
+              <%= item.property_title %>
+            <% } %>
+          </strong>
+        </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <aside class="panel panel--side">
+    <div class="panel__head"><h3><%= t('admin.actions') %></h3></div>
+    <div class="form-body">
+      <form action="/admin/inquiries/<%= item.id %>/action" method="post" class="stacked-forms">
+        <input type="hidden" name="returnTo" value="/admin/inquiries/<%= item.id %>">
+        <% if (!item.is_read) { %>
+          <button class="btn-admin btn-admin--ghost btn-admin--block" type="submit" name="act" value="read"><%= t('admin.markRead') %></button>
+        <% } else { %>
+          <button class="btn-admin btn-admin--ghost btn-admin--block" type="submit" name="act" value="unread"><%= t('admin.unread') %></button>
+        <% } %>
+        <% if (!item.is_resolved) { %>
+          <button class="btn-admin btn-admin--primary btn-admin--block" type="submit" name="act" value="resolve"><%= t('admin.resolve') %></button>
+        <% } else { %>
+          <button class="btn-admin btn-admin--ghost btn-admin--block" type="submit" name="act" value="reopen"><%= t('admin.reopen') %></button>
+        <% } %>
+        <a class="btn-admin btn-admin--block btn-admin--outline" href="mailto:<%= item.email %>?subject=Re: <%= encodeURIComponent(item.subject || 'Your inquiry') %>"><%= t('admin.email') %></a>
+        <a class="btn-admin btn-admin--block btn-admin--outline" href="tel:<%= item.phone.replace(/\s/g, '') %>"><%= t('admin.phone') %></a>
+      </form>
+      <form action="/admin/inquiries/<%= item.id %>/action" method="post" class="stacked-forms" style="margin-top:1rem">
+        <button class="btn-admin btn-admin--danger btn-admin--block" type="submit" name="act" value="delete"
+                data-confirm="<%= t('admin.confirmDelete') %>"><%= t('admin.delete') %></button>
+      </form>
+    </div>
+  </aside>
+</div>
+
+<%- include('partials/shell-end') %>
