@@ -8,3 +8,6 @@ public/uploads/*
 # Seed-generated artwork must ship with the repo (Vercel has a read-only FS)
 !public/uploads/*.svg
 npm-debug.log*
+
+.vercel
+.env*

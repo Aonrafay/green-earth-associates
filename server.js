@@ -72,6 +72,11 @@ app.use((req, res, next) => {
   res.locals.currentPath = req.path;
   res.locals.query = req.query;
 
+  /* Safe defaults so error/404 pages render even when the database is
+   * unavailable (public routes overwrite these with real settings). */
+  res.locals.site = res.locals.site || {};
+  res.locals.popularProperties = res.locals.popularProperties || [];
+
   /* Resolve an image reference to a usable URL.
    * DB values are either a bare filename (served from /uploads) or a full
    * URL (Vercel Blob storage). */
