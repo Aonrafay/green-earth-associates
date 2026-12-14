@@ -68,7 +68,7 @@
           <a class="btn btn--ghost-dark" href="<%= langUrl('/properties') %>"><%= t('listings.clear') %></a>
           <div class="filters__sort">
             <label for="sort"><%= t('listings.sortLabel') %></label>
-            <select name="sort" id="sort" onchange="this.form.submit()">
+            <select name="sort" id="sort">
               <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>><%= t('listings.sortNewest') %></option>
               <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>><%= t('listings.sortPriceAsc') %></option>
               <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>><%= t('listings.sortPriceDesc') %></option>

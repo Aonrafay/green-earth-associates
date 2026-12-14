@@ -33,6 +33,52 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '1d', index: 'index.html' }));
 
+/* Security headers (helmet).
+ * CSP: scripts/styles only from our domain; the Google Fonts stylesheet is
+ * the single external style source. No inline scripts exist in the views. */
+const helmet = require('helmet');
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        scriptSrc: ["'self'"],
+        styleSrc: ["'self'", 'https://fonts.googleapis.com', "'unsafe-inline'"],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        connectSrc: ["'self'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+        baseUri: ["'self'"],
+        upgradeInsecureRequests: []
+      }
+    },
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
+  })
+);
+
+/* Rate limiting — brute-force protection for the admin login and the
+ * contact form. On Vercel each function instance keeps its own counter,
+ * so this is a best-effort brake, not a global wall (documented in README). */
+const { rateLimit } = require('express-rate-limit');
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 8,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: 'Too many login attempts. Please wait 15 minutes and try again.'
+});
+const contactLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: 'Too many messages sent. Please try again later.'
+});
+app.use('/admin/login', loginLimiter);
+app.use('/contact', contactLimiter);
+
 /* Sessions (admin login + language preference)
  * - Local:        express-session with a server-side memory store
  * - On Vercel:    cookie-session (stateless signed cookie) because serverless

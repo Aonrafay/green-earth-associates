@@ -134,6 +134,14 @@
     });
   }
 
+  /* ---------- Sort dropdown auto-submit (CSP: no inline handlers) ---------- */
+  var sortSelect = document.getElementById('sort');
+  if (sortSelect && sortSelect.form) {
+    sortSelect.addEventListener('change', function () {
+      sortSelect.form.submit();
+    });
+  }
+
   /* ---------- Basic client-side form validation ---------- */
   document.querySelectorAll('form.form').forEach(function (form) {
     form.addEventListener('submit', function (e) {
