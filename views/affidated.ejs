@@ -40,6 +40,7 @@
     <div class="container">
       <!-- Filters -->
       <form class="filters" action="<%= langUrl('/affidated') %>" method="get" role="search">
+        <input type="hidden" name="lang" value="<%= lang %>">
         <div class="size-chips" role="group" aria-label="<%= t('listings.plotSize') %>">
           <span class="size-chips__label"><%= t('listings.plotSize') %></span>
           <div class="size-chips__list">

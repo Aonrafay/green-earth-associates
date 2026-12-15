@@ -20,6 +20,7 @@
       <!-- Search + categories -->
       <div class="blog-tools">
         <form class="blog-search" action="<%= langUrl('/blog') %>" method="get" role="search">
+          <input type="hidden" name="lang" value="<%= lang %>">
           <input type="search" name="q" placeholder="<%= t('blog.searchPlaceholder') %>" value="<%= filters.q %>">
           <button type="submit" aria-label="<%= t('blog.search') %>">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>

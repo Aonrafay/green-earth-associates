@@ -74,10 +74,12 @@ const contactLimiter = rateLimit({
   limit: 10,
   standardHeaders: 'draft-7',
   legacyHeaders: false,
-  message: 'Too many messages sent. Please try again later.'
+  /* Bilingual: resolved at response time by the middleware below (mounted
+   * after i18n, so res.locals.t exists when the limit is hit). */
+  message: (req, res) =>
+    res.locals && res.locals.t ? res.locals.t('errors.rateLimited') : 'Too many messages sent. Please try again later.'
 });
 app.use('/admin/login', loginLimiter);
-app.use('/contact', contactLimiter);
 
 /* Sessions (admin login + language preference)
  * - Local:        express-session with a server-side memory store
@@ -134,6 +136,10 @@ app.use((req, res, next) => {
 
   next();
 });
+
+/* Contact rate limiter - mounted after i18n so its 429 message can be
+ * returned in the visitor's language. */
+app.use('/contact', contactLimiter);
 
 /* ------------------------------------------------------------------ */
 /* Boot: migrate + seed automatically on first run                     */
@@ -204,7 +210,10 @@ app.use((err, req, res, next) => {
   if (res.headersSent) return;
   res.status(500).render('error', {
     title: 'common.error',
-    message: process.env.NODE_ENV === 'production' ? 'Something went wrong.' : err.message
+    message:
+      process.env.NODE_ENV === 'production'
+        ? (res.locals.t ? res.locals.t('common.error') : 'Something went wrong. Please try again.')
+        : err.message
   });
 });
 

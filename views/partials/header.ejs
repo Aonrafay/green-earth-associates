@@ -6,7 +6,7 @@
     .filter((k) => _qs[k] !== '' && _qs[k] != null)
     .map((k) => `${encodeURIComponent(k)}=${encodeURIComponent(_qs[k])}`)
     .join('&');
-  const enUrl = currentPath + (_qsStr ? `?${_qsStr}` : '');
+  const enUrl = currentPath + (_qsStr ? `?${_qsStr}&lang=en` : '?lang=en');
   const urUrl = currentPath + (_qsStr ? `?${_qsStr}&lang=ur` : '?lang=ur');
   const logoSrc = site.logo && tr(site.logo) ? imgSrc(tr(site.logo)) : '/images/logo.svg';
   const isActive = (p) => (p === '/' ? currentPath === '/' : currentPath.startsWith(p));

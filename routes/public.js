@@ -48,6 +48,23 @@ async function attachImages(rows) {
 
 const PER_PAGE = 9;
 
+/* Preserve the active language across POST redirects (?lang= when known). */
+function currentLang(req) {
+  const q = req.query && req.query.lang;
+  if (q === 'ur' || q === 'en') return q;
+  if (req.session && (req.session.lang === 'ur' || req.session.lang === 'en')) return req.session.lang;
+  return '';
+}
+
+function withLang(url, req) {
+  const l = currentLang(req);
+  if (!l) return url;
+  const hashIdx = url.indexOf('#');
+  const hash = hashIdx >= 0 ? url.slice(hashIdx) : '';
+  const base = hashIdx >= 0 ? url.slice(0, hashIdx) : url;
+  return `${base}${base.includes('?') ? '&' : '?'}lang=${l}${hash}`;
+}
+
 /* Site-wide data for header / footer */
 router.use(async (req, res, next) => {
   try {
@@ -210,9 +227,9 @@ router.get('/properties', async (req, res, next) => {
 router.post('/properties/:slug/inquiry', async (req, res, next) => {
   try {
     const prop = await knex('properties').where({ slug: req.params.slug }).first();
-    if (!prop) return res.redirect('/properties');
+    if (!prop) return res.redirect(withLang('/properties', req));
     const { name, email, phone, message } = req.body;
-    if (!name || !message) return res.redirect(`/properties/${prop.slug}?lang=${req.query.lang || ''}#inquiry`);
+    if (!name || !message) return res.redirect(withLang(`/properties/${prop.slug}#inquiry`, req));
     await knex('inquiries').insert({
       name: String(name).slice(0, 150),
       email: String(email || '').slice(0, 200),
@@ -224,7 +241,7 @@ router.post('/properties/:slug/inquiry', async (req, res, next) => {
       is_resolved: false,
       created_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
     });
-    res.redirect(`/properties/${prop.slug}?sent=1#inquiry`);
+    res.redirect(withLang(`/properties/${prop.slug}?sent=1#inquiry`, req));
   } catch (err) {
     next(err);
   }
@@ -366,7 +383,7 @@ router.get('/contact', (req, res) => {
 router.post('/contact', async (req, res, next) => {
   try {
     const { name, email, phone, subject, message } = req.body;
-    if (!name || !message) return res.redirect('/contact');
+    if (!name || !message) return res.redirect(withLang('/contact', req));
     await knex('inquiries').insert({
       name: String(name).slice(0, 150),
       email: String(email || '').slice(0, 200),
@@ -378,7 +395,7 @@ router.post('/contact', async (req, res, next) => {
       is_resolved: false,
       created_at: new Date().toISOString().slice(0, 19).replace('T', ' ')
     });
-    res.redirect('/contact?sent=1');
+    res.redirect(withLang('/contact?sent=1', req));
   } catch (err) {
     next(err);
   }

@@ -18,6 +18,7 @@
       <p class="hero__subtitle"><%= tr(site.hero_subtitle) || t('hero.subtitle') %></p>
 
       <form class="hero__search" action="<%= langUrl('/properties') %>" method="get" role="search">
+        <input type="hidden" name="lang" value="<%= lang %>">
         <div class="hero__tabs" role="tablist">
           <button type="button" class="hero__tab is-active" data-purpose="sale" role="tab" aria-selected="true"><%= t('hero.buy') %></button>
           <button type="button" class="hero__tab" data-purpose="rent" role="tab" aria-selected="false"><%= t('hero.rent') %></button>

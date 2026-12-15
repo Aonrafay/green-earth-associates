@@ -21,6 +21,7 @@
   <section class="section">
     <div class="container">
       <form class="filters" action="<%= langUrl('/prices') %>" method="get" role="search">
+        <input type="hidden" name="lang" value="<%= lang %>">
         <div class="filters__row">
           <label class="field">
             <span><%= t('listings.category') %></span>

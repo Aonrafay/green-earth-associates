@@ -239,6 +239,9 @@
     "text": "The page you are looking for doesn't exist or has been moved.",
     "btn": "Back to Home"
   },
+  "errors": {
+    "rateLimited": "Too many messages sent. Please try again later."
+  },
   "admin": {
     "loginTitle": "Admin Login",
     "loginSubtitle": "Sign in to manage Green Earth Associates",

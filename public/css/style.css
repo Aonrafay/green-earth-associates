@@ -2957,7 +2957,7 @@ body.nav-open .nav-toggle span:nth-child(3) {
 }
 
 .price-table th {
-  text-align: left;
+  text-align: start;
   padding: 14px 18px;
   background: #0a2e1f;
   color: #f6f7f4;
@@ -2977,7 +2977,7 @@ body.nav-open .nav-toggle span:nth-child(3) {
 }
 
 .price-table__num {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
