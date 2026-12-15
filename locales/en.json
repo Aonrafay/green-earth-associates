@@ -149,6 +149,9 @@
     "area": "Area / Society",
     "allAreas": "All Areas",
     "price": "Price (PKR)",
+    "viewTitle": "Latest Property Rates",
+    "viewSubtitle": "Indicative rates from our admin-managed price list — the same rates are shown on the Affidated, Allocation and Transfer pages.",
+    "viewFull": "View full price list",
     "note": "Rates are indicative and may vary by exact location, corner/park-facing position and market conditions. Contact us for the latest confirmed rate before any payment.",
     "noResults": "No rates found",
     "noResultsText": "Try clearing the filters — or contact us for the current rates of any area."

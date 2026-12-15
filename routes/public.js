@@ -63,6 +63,17 @@ router.use(async (req, res, next) => {
   } catch (e) {
     res.locals.popularProperties = [];
   }
+  try {
+    res.locals.rates = await knex('prices')
+      .orderBy('area', 'asc')
+      .orderBy('sort_order', 'asc')
+      .orderBy('id', 'asc');
+    const u = await knex('prices').max({ u: 'updated_at' }).first();
+    res.locals.ratesUpdated = (u && u.u) || null;
+  } catch (e) {
+    res.locals.rates = [];
+    res.locals.ratesUpdated = null;
+  }
   next();
 });
 

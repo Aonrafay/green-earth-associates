@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="g6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#146A4C"/>
+      <stop offset="1" stop-color="#3FBF87"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g6)"/>
+  
+    <circle cx="120" cy="120" r="180" fill="#ffffff" opacity="0.05"/>
+    <circle cx="1100" cy="700" r="240" fill="#ffffff" opacity="0.05"/>
+    <circle cx="1050" cy="140" r="90" fill="#C9A227" opacity="0.12"/>
+  
+      <g stroke="#E6C767" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+        <rect x="510" y="270" width="180" height="200" rx="6"/>
+        <path d="M540 310 h40 v34 h-40 z M620 310 h40 v34 h-40 z M540 370 h40 v34 h-40 z M620 370 h40 v34 h-40 z"/>
+        <path d="M580 470 v-46 h40 v46"/>
+        <path d="M560 270 v-34 h80 v34"/>
+      </g>
+  <text x="600" y="580" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" fill="#F6F7F4" font-weight="bold">Gulberg III</text>
+  <text x="600" y="636" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#E6C767" letter-spacing="6">LAHORE</text>
+  <rect x="470" y="676" width="260" height="3" fill="#C9A227" opacity="0.8"/>
+  <text x="600" y="736" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#F6F7F4" opacity="0.65" letter-spacing="4">GREEN EARTH ASSOCIATES</text>
+</svg>

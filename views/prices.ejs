@@ -58,42 +58,8 @@
         </div>
       </form>
 
-      <% if (rows.length) { %>
-        <div class="table-wrap price-wrap">
-          <table class="price-table">
-            <thead>
-              <tr>
-                <th><%= t('prices.area') %></th>
-                <th><%= t('listings.category') %></th>
-                <th><%= t('listings.plotSize') %></th>
-                <th class="price-table__num"><%= t('prices.price') %></th>
-              </tr>
-            </thead>
-            <tbody>
-              <% rows.forEach(function (r) { %>
-                <tr>
-                  <td data-label="<%= t('prices.area') %>"><strong><%= r.area %></strong></td>
-                  <td data-label="<%= t('listings.category') %>">
-                    <span class="tag <%= r.category === 'commercial' ? 'tag--gold' : 'tag--teal' %>">
-                      <%= r.category === 'commercial' ? t('listings.commercial') : t('listings.residential') %>
-                    </span>
-                  </td>
-                  <td data-label="<%= t('listings.plotSize') %>"><%= r.size_label %></td>
-                  <td class="price-table__num" data-label="<%= t('prices.price') %>"><%= money(r.price) %></td>
-                </tr>
-              <% }) %>
-            </tbody>
-          </table>
-        </div>
-        <p class="price-note"><%= t('prices.note') %></p>
-      <% } else { %>
-        <div class="empty-state">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-          <h3><%= t('prices.noResults') %></h3>
-          <p><%= t('prices.noResultsText') %></p>
-          <a class="btn btn--primary" href="<%= langUrl('/prices') %>"><%= t('listings.clear') %></a>
-        </div>
-      <% } %>
+      <!-- Same shared rate list (filtered) — one table implementation for all pages -->
+      <%- include('partials/rates-table', { rows: rows, lastUpdated: lastUpdated, showHeading: false, showUpdated: false, showLink: false }) %>
     </div>
   </section>
 </main>

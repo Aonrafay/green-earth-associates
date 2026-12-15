@@ -17,7 +17,7 @@ Built with **Node.js + Express + EJS**, using **Knex.js** as the query layer so 
 - **Affidated (property search)** — search by plot size chips (3–16 marla, 1–2 kanal) + residential/commercial category, purpose, city, budget and sort; hero text is admin-editable
 - **Allocation** — plot allocation & allotment process page (admin-editable bilingual content)
 - **Transfer Files** — property transfer process page (admin-editable bilingual content)
-- **Prices** — daily-updated price list (area × residential/commercial × size) with category/area/size filters and a "last updated" date; content managed from the admin panel
+- **Prices** — daily-updated price list (area × residential/commercial × size) with category/area/size filters and a "last updated" date; content managed from the admin panel. The **same admin-managed rate list is embedded on the Affidated, Allocation and Transfer pages** (one shared partial — edit once in Admin → Price List, all four pages update)
 - **Property detail** — image gallery, specs, features, view counter, related properties, inquiry form
 - **About / Team** — story, mission & values, values grid, team members
 - **Blog** — category filter, search, article pages (bilingual content)

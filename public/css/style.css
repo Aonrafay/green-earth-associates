@@ -3033,3 +3033,35 @@ body.nav-open .nav-toggle span:nth-child(3) {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+
+/* ============================================================
+   SHARED RATE LIST (affidated / allocation / transfer / prices)
+   ============================================================ */
+.rates-block {
+  margin-top: 42px;
+  padding-top: 4px;
+}
+
+.rates-block__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.rates-block__head h2 {
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  margin-top: 6px;
+}
+
+.rates-block__head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  max-width: 64ch;
+}
+
+.rates-block__foot {
+  margin-top: 18px;
+}

@@ -30,6 +30,9 @@
         <% } %>
       </div>
 
+      <!-- Shared admin-managed rate list -->
+      <%- include('partials/rates-table', { rows: rates, lastUpdated: ratesUpdated, showHeading: true, showUpdated: true, showLink: true }) %>
+
       <div class="page-cta">
         <div>
           <h3><%= t('home.ctaTitle') %></h3>

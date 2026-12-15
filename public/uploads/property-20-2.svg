@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="g15" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A2E1F"/>
+      <stop offset="1" stop-color="#146A4C"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g15)"/>
+  
+    <circle cx="120" cy="120" r="180" fill="#ffffff" opacity="0.05"/>
+    <circle cx="1100" cy="700" r="240" fill="#ffffff" opacity="0.05"/>
+    <circle cx="1050" cy="140" r="90" fill="#C9A227" opacity="0.12"/>
+  
+      <g stroke="#E6C767" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
+        <rect x="480" y="300" width="240" height="180" rx="8" stroke-dasharray="18 12"/>
+        <path d="M520 470 v-70 l50 -40 l50 40 v70" />
+        <path d="M640 470 v-90 h60 v90" />
+        <circle cx="670" cy="410" r="12"/>
+      </g>
+  <text x="600" y="580" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="46" fill="#F6F7F4" font-weight="bold">Lahore</text>
+  <text x="600" y="636" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="30" fill="#E6C767" letter-spacing="6">PARK VIEW CITY</text>
+  <rect x="470" y="676" width="260" height="3" fill="#C9A227" opacity="0.8"/>
+  <text x="600" y="736" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#F6F7F4" opacity="0.65" letter-spacing="4">GREEN EARTH ASSOCIATES</text>
+</svg>
