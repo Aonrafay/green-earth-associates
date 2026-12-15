@@ -169,6 +169,8 @@ exports.seed = async function seed(knex) {
   await knex('posts').del();
   await knex('team_members').del();
   await knex('settings').del();
+  await knex('pages').del();
+  await knex('prices').del();
 
   /* ---------------- Admin ---------------- */
   const existingAdmin = await knex('admins').first();
@@ -210,6 +212,74 @@ exports.seed = async function seed(knex) {
   ];
   await knex('settings').insert(
     settings.map(([skey, value_en, value_ur]) => ({ skey, value_en, value_ur }))
+  );
+
+  /* ---------------- Content pages (affidated / allocation / transfer) ---------------- */
+  const pages = [
+    {
+      pkey: 'affidated',
+      title_en: 'Find Your Property by Size',
+      title_ur: 'سائز کے حساب سے پراپرٹی تلاش کریں',
+      body_en:
+        'Search our complete portfolio by plot size — 3, 5, 7, 8, 10, 12 and 16 marla, 1 and 2 kanal — and switch between residential and commercial with one click.\nEvery listing is verified for clear title and approved documentation before it goes live.\nUse the city, budget and sort controls to narrow the results, then open any property to see photos, features and current rates.',
+      body_ur:
+        'اپنے مکمل مجموعے میں پلاٹ کے سائز — 3، 5، 7، 8، 10، 12 اور 16 مرلہ، 1 اور 2 کنال — کے حساب سے تلاش کریں اور ایک کلک میں رہائشی اور تجارتی کے درمیان تبدیلی کریں۔\nہر لسٹنگ لائی ہونے سے پہلے صاف تیار اور منظور شدہ دستاویزات کی تصدیق کی جاتی ہے۔\nشہر، بجٹ اور ترتیب کے کنٹرول سے نتائج محدود کریں، پھر کسی بھی پراپرٹی کو کھول کر تصاویر، خصوصیات اور موجودہ ریٹس دیکھیں۔'
+    },
+    {
+      pkey: 'allocation',
+      title_en: 'Plot Allocation & Allotment',
+      title_ur: 'پلاٹ الاؤٹمنٹ اور قبضہ',
+      body_en:
+        'Allocation is the process of assigning a concrete plot number to your file after balloting. Until allocation you hold a file; after it you own a specific plot on the society master plan.\nHow it works: the developer conducts balloting and publishes the result. Our team verifies your file, checks the balloting result and confirms the plot number, block and sector with the society in writing.\nAllocation certificate: once the plot is assigned you receive an allocation certificate (allotment letter) carrying the file number, plot number, size, block and owner name. We go through every line with you before you accept it.\nDues before allocation: most societies require development and membership dues to be clear before allocation. We obtain a No Due Certificate (NDC) on your behalf so there are no surprises.\nWhat we do for you: verify the file, attend balloting, collect the allocation certificate, arrange the NDC and hand over a complete documented plot — ready for transfer or construction.',
+      body_ur:
+        'الاؤٹمنٹ وہ عمل ہے جس میں بالوٹنگ کے بعد آپ کی فائل کو مخصوص پلاٹ نمبر دیا جاتا ہے۔ الاؤٹمنٹ سے پہلے آپ کے پاس فائل ہوتی ہے؛ اس کے بعد آپ ماسٹر پلان میں مخصوص پلاٹ کے مالک ہوتے ہیں۔\nعمل کیسے ہوتا ہے: ڈیویلپر بالوٹنگ کرتا ہے اور نتائج شائع کرتا ہے۔ ہماری ٹم آپ کی فائل، بالوٹنگ کے نتائج اور پلاٹ نمبر، بلاک اور سیکٹر کی تصدیق سوسائٹی سے تحریری طور پر کرتی ہے۔\nالاؤٹمنٹ سرٹیفکیٹ: پلاٹ ملنے کے بعد آپ کو الاؤٹمنٹ سرٹیفکیٹ (الاؤٹمنٹ لیٹر) ملتا ہے جس میں فائل نمبر، پلاٹ نمبر، سائز، بلاک اور مالک کا نام ہوتا ہے۔ قبول کرنے سے پہلے ہر لائن آپ کے ساتھ چیک کرتے ہیں۔\nالاؤٹمنٹ سے پہلے واجبات: زیادہ تر سوسائٹیوں میں الاؤٹمنٹ سے پہلے ڈویلپمنٹ اور ممبرشپ واجبات صاف ہونے چاہئیں۔ ہم آپ کی طرف سے نو ڈیو سارٹیفکیٹ (این ڈی سی) حاصل کرتے ہیں تاکہ کوئی حیرانی نہ ہو۔\nہم آپ کے لیے کیا کرتے ہیں: فائل کی تصدیق، بالوٹنگ میں شرکت، الاؤٹمنٹ سرٹیفکیٹ حاصل کرنا، این ڈی سی کا انتظام اور مکمل دستاویز شدہ پلاٹ تفویض کرنا — ترانسفر یا تعمیر کے لیے تیار۔'
+    },
+    {
+      pkey: 'transfer',
+      title_en: 'Transfer Files & Property Transfer',
+      title_ur: 'ٹرانسفر فائلیں اور پراپرٹی ترانسفر',
+      body_en:
+        'Transfer means moving ownership of a plot, house or file from the seller to the buyer. A clean transfer is what protects your investment — here is the step-by-step process we manage for you.\n1. Verification: we check the original CNIC of both parties, the allotment or transfer paper and the society records before anything begins.\n2. No Due Certificate (NDC): the society issues an NDC confirming all dues are clear. No NDC, no transfer.\n3. Transfer charges: transfer fee, mutation charges and applicable taxes are calculated and paid at the society office — we give you a written estimate first.\n4. Biometric verification: seller and buyer complete biometric verification or thumb impressions as required by the society and, where applicable, the land authority.\n5. New transfer certificate: the society updates its records and issues a new transfer certificate in the buyer name — the final proof of ownership.\nKeep the new certificate, NDC, paid challans and both CNIC copies together. Your Green Earth consultant stays available after the transfer for any record updates.',
+      body_ur:
+        'ٹرانسفر کا مطلب ہے پلاٹ، گھر یا فائل کی مالکیت فروخت کنندہ سے خریدار منتقل کرنا۔ صاف ترانسفر ہی آپ کی سرمایہ کاری کی حفاظت کرتا ہے — یہ وہ مرحلہ وار عمل ہے جو ہم آپ کے لیے سنبھالتے ہیں۔\n1. تصدیق: شروع ہونے سے پہلے ہم دونوں فریقوں کے اصل سی این آئی سی، الاؤٹمنٹ یا ترانسفر پیپر اور سوسائٹی کے ریکارڈ چیک کرتے ہیں۔\n2. نو ڈیو سارٹیفکیٹ (این ڈی سی): سوسائٹی این ڈی سی جاری کرتی ہے جو تمام واجبات صاف ہونے کی تصدیق دیتا ہے۔ این ڈی سی کے بغیر ترانسفر نہیں۔\n3. ٹرانسفر چارجز: ٹرانسفر فیس، میوٹیشن چارجز اور لاگو ٹیکس سوسائٹی دفتر میں حساب اور ادائیگی ہوتے ہیں — ہم پہلے تحریری اندازہ دیتے ہیں۔\n4. بایومیٹرک تصدیق: فروخت کنندہ اور خریدار سوسائٹی اور لازمی مقامات کی ضرورت کے مطابق بایومیٹرک تصدیق یا انگوٹھے کے نشان مکمل کرتے ہیں۔\n5. نیا ٹرانسفر سرٹیفکیٹ: سوسائٹی اپنا ریکارڈ اپ ڈیٹ کر کے خریدار کے نام پر نیا ٹرانسفر سرٹیفکیٹ جاری کرتی ہے — مالکیت کا حتمی ثبوت۔\nنیا سرٹیفکیٹ، این ڈی سی، ادا شدہ چالان اور دونوں سی این آئی سی کاپی اکٹھی رکھیں۔ ٹرانسفر کے بعد بھی کسی بھی ریکارڈ اپ ڈیٹ کے لیے آپ کا گرین ارتھ کنزلٹن دستیاب ہے۔'
+    }
+  ];
+  await knex('pages').insert(
+    pages.map((p) => Object.assign({}, p, { updated_at: now() }))
+  );
+
+  /* ---------------- Daily price list ---------------- */
+  const priceRows = [
+    ['DHA Phase 9 Prism', 'residential', '5 Marla', 16500000],
+    ['DHA Phase 9 Prism', 'residential', '10 Marla', 34000000],
+    ['DHA Phase 9 Prism', 'residential', '1 Kanal', 68000000],
+    ['DHA Phase 9 Prism', 'commercial', '4 Marla', 22000000],
+    ['DHA Phase 9 Prism', 'commercial', '8 Marla', 44000000],
+    ['Bahria Town Lahore', 'residential', '5 Marla', 14500000],
+    ['Bahria Town Lahore', 'residential', '10 Marla', 29500000],
+    ['Bahria Town Lahore', 'residential', '1 Kanal', 58000000],
+    ['Bahria Town Lahore', 'commercial', '4 Marla', 26500000],
+    ['Bahria Town Lahore', 'commercial', '8 Marla', 52000000],
+    ['Lahore Smart City', 'residential', '5 Marla', 7800000],
+    ['Lahore Smart City', 'residential', '10 Marla', 15500000],
+    ['Lahore Smart City', 'commercial', '4 Marla', 12500000],
+    ['Park View City', 'residential', '5 Marla', 11500000],
+    ['Park View City', 'residential', '10 Marla', 23000000],
+    ['Faisal Hills', 'residential', '5 Marla', 9500000],
+    ['Faisal Hills', 'residential', '10 Marla', 18500000],
+    ['DHA Multan', 'residential', '5 Marla', 7500000],
+    ['DHA Multan', 'residential', '1 Kanal', 27000000],
+    ['Gulberg Main Boulevard', 'commercial', '600 sqft', 85000000]
+  ];
+  await knex('prices').insert(
+    priceRows.map(([area, category, size_label, price], i) => ({
+      area,
+      category,
+      size_label,
+      price,
+      sort_order: i,
+      updated_at: now()
+    }))
   );
 
   /* ---------------- Properties ---------------- */

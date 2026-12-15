@@ -18,10 +18,16 @@ try {
 /* ------------------------------------------------------------------ */
 
 const ON_VERCEL = Boolean(process.env.VERCEL);
-/* On Vercel, image bytes go to Vercel Blob storage instead of disk. */
-const USE_BLOB = ON_VERCEL && Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+/* On Vercel, image bytes go to cloud storage instead of disk:
+ *   1. Amazon S3  (AWS_S3_BUCKET + AWS_ACCESS_KEY_ID/SECRET set) - preferred
+ *   2. Vercel Blob (BLOB_READ_WRITE_TOKEN set) - fallback
+ * Locally images are written to public/uploads as before. */
+const { s3Configured, uploadBuffer, removeByUrl } = require('../lib/s3');
+const USE_S3 = ON_VERCEL && s3Configured();
+const USE_BLOB = ON_VERCEL && !USE_S3 && Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const USE_CLOUD = USE_S3 || USE_BLOB;
 
-const storage = USE_BLOB
+const storage = USE_CLOUD
   ? multer.memoryStorage()
   : multer.diskStorage({
       destination: (req, file, cb) => cb(null, UPLOADS),
@@ -41,7 +47,7 @@ const upload = multer({
   storage,
   /* Vercel caps request bodies at ~4.5 MB, so the live site accepts smaller
    * batches than local development. */
-  limits: USE_BLOB
+  limits: USE_CLOUD
     ? { fileSize: 1.5 * 1024 * 1024, files: 3 }
     : { fileSize: 5 * 1024 * 1024, files: 8 },
   fileFilter: (req, file, cb) => {
@@ -52,22 +58,22 @@ const upload = multer({
 
 function friendlyUploadError(err) {
   if (err && err.code === 'LIMIT_FILE_SIZE') {
-    return USE_BLOB
+    return USE_CLOUD
       ? 'Each image must be under 1.5 MB on the live site (max 3 per upload).'
       : 'Each image must be under 5 MB.';
   }
   if (err && err.code === 'LIMIT_FILE_COUNT') {
-    return USE_BLOB
+    return USE_CLOUD
       ? 'Upload at most 3 images at a time on the live site.'
       : 'Upload at most 8 images at a time.';
   }
   return (err && err.message) || 'Upload failed.';
 }
 
-/* Move buffered images (Vercel mode) into Blob storage. The returned public
- * URL is stored in the DB exactly where a local filename would be. */
+/* Move buffered images (Vercel mode) into cloud storage (S3 or Blob).
+ * The returned public URL is stored in the DB exactly where a local
+ * filename would be. */
 async function storeUploads(req) {
-  const { put } = await import('@vercel/blob');
   for (const field of Object.keys(req.files || {})) {
     for (const f of req.files[field] || []) {
       const ext = (path.extname(f.originalname) || '.jpg').toLowerCase();
@@ -77,16 +83,24 @@ async function storeUploads(req) {
           .replace(/[^a-zA-Z0-9-_]+/g, '-')
           .replace(/^-+|-+$/g, '')
           .slice(0, 40) || 'image';
-      const key = `uploads/${Date.now()}-${Math.round(Math.random() * 1e6)}-${base}${ext}`;
-      const result = await put(key, f.buffer, { access: 'public', addRandomSuffix: true });
-      f.filename = result.url;
+      const name = `${Date.now()}-${Math.round(Math.random() * 1e6)}-${base}${ext}`;
+      if (USE_S3) {
+        f.filename = await uploadBuffer(`uploads/${name}`, f.buffer, f.mimetype);
+      } else {
+        const { put } = await import('@vercel/blob');
+        const result = await put(`uploads/${name}`, f.buffer, {
+          access: 'public',
+          addRandomSuffix: true
+        });
+        f.filename = result.url;
+      }
     }
   }
 }
 
 function handleUpload(req, res, next) {
   const fields = [
-    { name: 'images', maxCount: USE_BLOB ? 3 : 8 },
+    { name: 'images', maxCount: USE_CLOUD ? 3 : 8 },
     { name: 'cover', maxCount: 1 },
     { name: 'photo', maxCount: 1 },
     { name: 'logo', maxCount: 1 }
@@ -97,17 +111,17 @@ function handleUpload(req, res, next) {
       return next();
     }
     const hasFiles = Object.values(req.files || {}).some((list) => list && list.length);
-    if (ON_VERCEL && !USE_BLOB) {
+    if (ON_VERCEL && !USE_CLOUD) {
       if (hasFiles) {
         req.flashMsg = {
           type: 'error',
-          text: 'Image uploads are disabled on this deployment (Vercel Blob storage is not configured).'
+          text: 'Image uploads are disabled on this deployment (S3 / Blob storage is not configured).'
         };
       }
       req.files = {};
       return next();
     }
-    if (USE_BLOB && hasFiles) {
+    if (USE_CLOUD && hasFiles) {
       try {
         await storeUploads(req);
       } catch (e) {
@@ -122,7 +136,11 @@ function handleUpload(req, res, next) {
 function removeFile(filename) {
   if (!filename) return;
   if (/^https?:\/\//i.test(filename)) {
-    /* Vercel Blob object - best-effort cleanup. */
+    /* Cloud object (S3 or Vercel Blob) - best-effort cleanup. */
+    if (USE_S3) {
+      removeByUrl(filename).catch(() => {});
+      return;
+    }
     if (USE_BLOB) {
       import('@vercel/blob')
         .then(({ del }) => del(filename))
@@ -797,6 +815,156 @@ router.post('/settings', handleUpload, async (req, res, next) => {
 
     setFlash(req, 'success', 'Settings saved successfully.');
     res.redirect('/admin/settings');
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Content pages (affidated / allocation / transfer)                  */
+/* ------------------------------------------------------------------ */
+
+const PAGE_DEFS = [
+  { key: 'affidated', label: 'Affidated — property search' },
+  { key: 'allocation', label: 'Allocation' },
+  { key: 'transfer', label: 'Transfer Files' }
+];
+
+router.get('/pages', async (req, res, next) => {
+  try {
+    const existing = await knex('pages');
+    const byKey = {};
+    for (const r of existing) byKey[r.pkey] = r;
+    for (const def of PAGE_DEFS) {
+      if (!byKey[def.key]) {
+        const [id] = await knex('pages').insert({
+          pkey: def.key,
+          title_en: def.label,
+          title_ur: '',
+          body_en: '',
+          body_ur: '',
+          updated_at: nowStr()
+        });
+        byKey[def.key] = { id, pkey: def.key, title_en: def.label, title_ur: '', body_en: '', body_ur: '' };
+      }
+    }
+    res.render('admin/pages', {
+      defs: PAGE_DEFS,
+      byKey,
+      flash: flash(req)
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/pages', async (req, res, next) => {
+  try {
+    for (const def of PAGE_DEFS) {
+      const patch = { updated_at: nowStr() };
+      const te = req.body[`title_en_${def.key}`];
+      const tu = req.body[`title_ur_${def.key}`];
+      const be = req.body[`body_en_${def.key}`];
+      const bu = req.body[`body_ur_${def.key}`];
+      if (te !== undefined) patch.title_en = String(te).slice(0, 255);
+      if (tu !== undefined) patch.title_ur = String(tu).slice(0, 255) || null;
+      if (be !== undefined) patch.body_en = String(be).slice(0, 30000);
+      if (bu !== undefined) patch.body_ur = String(bu).slice(0, 30000);
+      await knex('pages').where('pkey', def.key).update(patch);
+    }
+    setFlash(req, 'success', 'Pages saved successfully.');
+    res.redirect('/admin/pages');
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* ------------------------------------------------------------------ */
+/* Price list (updated daily from the admin panel)                    */
+/* ------------------------------------------------------------------ */
+
+function priceCat(v) {
+  return v === 'commercial' ? 'commercial' : 'residential';
+}
+
+router.get('/prices', async (req, res, next) => {
+  try {
+    const rows = await knex('prices')
+      .orderBy('area', 'asc')
+      .orderBy('sort_order', 'asc')
+      .orderBy('id', 'asc');
+    const updated = await knex('prices').max({ u: 'updated_at' }).first();
+    res.render('admin/prices', {
+      rows,
+      lastUpdated: (updated && updated.u) || null,
+      flash: flash(req)
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/prices/new', async (req, res, next) => {
+  try {
+    const b = req.body;
+    if (!b.area || !b.area.trim()) {
+      setFlash(req, 'error', 'Area / society is required.');
+      return res.redirect('/admin/prices');
+    }
+    await knex('prices').insert({
+      area: b.area.trim().slice(0, 180),
+      category: priceCat(b.category),
+      size_label: String(b.size_label || '').trim().slice(0, 50) || 'Any',
+      price: Math.max(0, Number(b.price) || 0),
+      sort_order: parseInt(b.sort_order, 10) || 0,
+      updated_at: nowStr()
+    });
+    setFlash(req, 'success', 'Price added to the list.');
+    res.redirect('/admin/prices');
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/prices/:id/edit', async (req, res, next) => {
+  try {
+    const item = await knex('prices').where('id', req.params.id).first();
+    if (!item) return res.redirect('/admin/prices');
+    res.render('admin/price-form', { item, flash: flash(req) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/prices/:id/edit', async (req, res, next) => {
+  try {
+    const b = req.body;
+    const item = await knex('prices').where('id', req.params.id).first();
+    if (!item) return res.redirect('/admin/prices');
+    if (!b.area || !b.area.trim()) {
+      setFlash(req, 'error', 'Area / society is required.');
+      return res.redirect(`/admin/prices/${req.params.id}/edit`);
+    }
+    await knex('prices').where('id', req.params.id).update({
+      area: b.area.trim().slice(0, 180),
+      category: priceCat(b.category),
+      size_label: String(b.size_label || '').trim().slice(0, 50) || 'Any',
+      price: Math.max(0, Number(b.price) || 0),
+      sort_order: parseInt(b.sort_order, 10) || 0,
+      updated_at: nowStr()
+    });
+    setFlash(req, 'success', 'Price updated.');
+    res.redirect('/admin/prices');
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/prices/:id/delete', async (req, res, next) => {
+  try {
+    await knex('prices').where('id', req.params.id).del();
+    setFlash(req, 'success', 'Price removed.');
+    res.redirect('/admin/prices');
   } catch (err) {
     next(err);
   }

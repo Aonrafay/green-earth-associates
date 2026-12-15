@@ -1,0 +1,61 @@
+<%
+  const pageLabels = {
+    affidated: { en: 'Affidated — property search page', hint: 'Shown as the hero title/intro on /affidated. The filter controls (size, residential/commercial) are built into the page.' },
+    allocation: { en: 'Allocation page', hint: 'Plot allocation & allotment process shown on /allocation.' },
+    transfer: { en: 'Transfer files page', hint: 'Property transfer process shown on /transfer.' }
+  };
+%>
+<%- include('partials/shell-start', { pageTitle: t('admin.pages') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<p class="hint" style="margin-bottom:16px"><%= t('admin.pagesHint') %></p>
+
+<form class="form-admin" action="/admin/pages" method="post">
+  <div class="settings-grid">
+    <% defs.forEach(function (def) {
+         const row = byKey[def.key];
+         const label = pageLabels[def.key] || { en: def.label, hint: '' }; %>
+      <section class="panel">
+        <div class="panel__head"><h3><%= label.en %></h3></div>
+        <div class="form-body">
+          <div class="afield">
+            <div class="afield-row">
+              <label class="afield afield--lang">
+                <em><%= t('admin.titleEn') %></em>
+                <input type="text" name="title_en_<%= def.key %>" value="<%= row.title_en || '' %>" maxlength="255">
+              </label>
+              <label class="afield afield--lang">
+                <em><%= t('admin.titleUr') %></em>
+                <input type="text" name="title_ur_<%= def.key %>" value="<%= row.title_ur || '' %>" dir="rtl" maxlength="255">
+              </label>
+            </div>
+          </div>
+          <div class="afield">
+            <div class="afield-row">
+              <label class="afield afield--lang">
+                <em><%= t('admin.bodyEn') %></em>
+                <textarea name="body_en_<%= def.key %>" rows="10"><%= row.body_en || '' %></textarea>
+              </label>
+              <label class="afield afield--lang">
+                <em><%= t('admin.bodyUr') %></em>
+                <textarea name="body_ur_<%= def.key %>" rows="10" dir="rtl"><%= row.body_ur || '' %></textarea>
+              </label>
+            </div>
+          </div>
+          <p class="hint"><%= label.hint %> <%= t('admin.pagesParaHint') %></p>
+        </div>
+      </section>
+    <% }) %>
+  </div>
+
+  <div class="settings-save">
+    <button class="btn-admin btn-admin--primary btn-admin--lg" type="submit"><%= t('admin.save') %></button>
+  </div>
+</form>
+
+<%- include('partials/shell-end') %>

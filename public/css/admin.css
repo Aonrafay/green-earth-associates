@@ -869,6 +869,23 @@ h1, h2, h3, h4 {
   gap: 16px;
 }
 
+.form-body--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.form-body--inline .afield {
+  flex: 1 1 170px;
+  min-width: 150px;
+}
+
+.form-body--inline button {
+  flex: 0 0 auto;
+  margin-bottom: 2px;
+}
+
 .afield {
   display: flex;
   flex-direction: column;

@@ -1,0 +1,47 @@
+<%
+  const body = (lang === 'ur' ? page.body_ur || page.body_en : page.body_en || page.body_ur) || '';
+  const paras = body.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+%>
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= title %></span>
+      </nav>
+      <span class="eyebrow eyebrow--gold"><%= t('nav.' + pageKey) %></span>
+      <h1><%= title %></h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container container--narrow">
+      <div class="card prose">
+        <% if (paras.length) { %>
+          <% paras.forEach(function (p) { %>
+            <p><%= p %></p>
+          <% }) %>
+        <% } else { %>
+          <p><%= t('common.loading') %></p>
+        <% } %>
+      </div>
+
+      <div class="page-cta">
+        <div>
+          <h3><%= t('home.ctaTitle') %></h3>
+          <p><%= t('home.ctaText') %></p>
+        </div>
+        <div class="page-cta__actions">
+          <a class="btn btn--gold" href="<%= langUrl('/contact') %>"><%= t('home.ctaBtn') %></a>
+          <a class="page-cta__phone" href="tel:<%= tr(site.phone).replace(/\s/g, '') %>" dir="ltr"><%= tr(site.phone) %></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

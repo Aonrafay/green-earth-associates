@@ -14,6 +14,10 @@ Built with **Node.js + Express + EJS**, using **Knex.js** as the query layer so 
 ### Public website (fully bilingual EN / UR)
 - **Home** — hero with Buy/Rent search, animated stats, featured properties, why-us, areas, testimonials, blog previews, CTA
 - **Properties** — filter by purpose, type, city, price range, size; sorting; pagination; SEO-friendly slugs
+- **Affidated (property search)** — search by plot size chips (3–16 marla, 1–2 kanal) + residential/commercial category, purpose, city, budget and sort; hero text is admin-editable
+- **Allocation** — plot allocation & allotment process page (admin-editable bilingual content)
+- **Transfer Files** — property transfer process page (admin-editable bilingual content)
+- **Prices** — daily-updated price list (area × residential/commercial × size) with category/area/size filters and a "last updated" date; content managed from the admin panel
 - **Property detail** — image gallery, specs, features, view counter, related properties, inquiry form
 - **About / Team** — story, mission & values, values grid, team members
 - **Blog** — category filter, search, article pages (bilingual content)
@@ -28,6 +32,8 @@ Built with **Node.js + Express + EJS**, using **Knex.js** as the query layer so 
 - **Blog CRUD** — bilingual posts, cover image, category, publish date, status
 - **Inquiries** — read/unread, resolve/reopen, delete, mailto/tel shortcuts, sidebar unread badge
 - **Team CRUD** — bilingual names/roles, photo upload, sort order
+- **Pages** — edit the bilingual title & body of the Affidated / Allocation / Transfer pages (live immediately, no redeploy)
+- **Price List** — add/edit/delete daily rates (area, residential/commercial, size, price); the public page shows the last-updated date automatically
 - **Settings** — company info, contact info, hero text, about text, social links, logo upload (all bilingual)
 - **Change password** with current-password verification
 - Responsive layout (collapsible sidebar on mobile)
@@ -144,9 +150,10 @@ Switching `DB_HOST` from empty to your RDS endpoint is the **only** change neede
 - **Database (temporary):** SQLite in the function's writable `/tmp` — no external DB needed.
   Every cold start re-runs migrations + seed, so the site always shows demo content.
   Admin edits/inquiries do **not** survive cold starts — this is intentional and temporary.
-- **Image uploads:** go to Vercel Blob storage when `BLOB_READ_WRITE_TOKEN` is set
-  (create a store in the project → *Storage* → *Blob*; the token is added automatically).
-  Without it, uploads are disabled with a friendly message. Seed SVG artwork ships in the repo.
+- **Image uploads:** go to **Amazon S3** when `AWS_S3_BUCKET` + `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`
+  are set (preferred — stays inside your AWS account/credits), otherwise to Vercel Blob when
+  `BLOB_READ_WRITE_TOKEN` is set. Without either, uploads are disabled with a friendly message.
+  Seed SVG artwork ships in the repo.
 - Static files in `public/` are served by Vercel's CDN before the function runs.
 
 ### Deploying changes
@@ -159,7 +166,7 @@ vercel deploy --prod        # CLI deploy (used so far)
 # or connect the GitHub repo in the Vercel dashboard for auto-deploys
 ```
 
-### Moving to a real database (AWS RDS / TiDB)
+### Moving to a real database (AWS RDS MySQL)
 
 Set these env vars in the Vercel dashboard → *Settings → Environment Variables*, then redeploy:
 
@@ -169,7 +176,7 @@ DB_PORT=3306
 DB_USER=...
 DB_PASSWORD=...
 DB_NAME=green_earth
-DB_SSL=1            # required for TiDB, optional for RDS
+DB_SSL=1            # required: RDS instance enforces TLS (require_secure_transport)
 ```
 
 With `DB_HOST` set, the app switches to MySQL automatically and runs migrations + seed
@@ -180,7 +187,7 @@ See **[docs/AWS_RDS_SETUP.md](docs/AWS_RDS_SETUP.md)** for RDS setup steps.
 
 ## Database
 
-Tables: `admins`, `settings`, `properties`, `property_images`, `posts`, `inquiries`, `team_members` (+ Knex's `knex_migrations`).
+Tables: `admins`, `settings`, `properties`, `property_images`, `posts`, `inquiries`, `team_members`, `pages`, `prices` (+ Knex's `knex_migrations`).
 
 ```bash
 npm run migrate   # apply migrations

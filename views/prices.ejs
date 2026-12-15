@@ -1,0 +1,101 @@
+<%- include('partials/head', { title }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= t('nav.prices') %></span>
+      </nav>
+      <span class="eyebrow eyebrow--gold"><%= t('prices.badge') %></span>
+      <h1><%= t('prices.title') %></h1>
+      <p><%= t('prices.subtitle') %></p>
+      <% if (lastUpdated) { %>
+        <p class="price-updated"><%= t('prices.lastUpdated') %>: <strong><%= fmtDate(lastUpdated) %></strong></p>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <form class="filters" action="<%= langUrl('/prices') %>" method="get" role="search">
+        <div class="filters__row">
+          <label class="field">
+            <span><%= t('listings.category') %></span>
+            <select name="category">
+              <option value="" <%= !filters.category ? 'selected' : '' %>><%= t('blog.all') %></option>
+              <option value="residential" <%= filters.category === 'residential' ? 'selected' : '' %>><%= t('listings.residential') %></option>
+              <option value="commercial" <%= filters.category === 'commercial' ? 'selected' : '' %>><%= t('listings.commercial') %></option>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('prices.area') %></span>
+            <select name="area">
+              <option value="" <%= !filters.area ? 'selected' : '' %>><%= t('prices.allAreas') %></option>
+              <% areas.forEach(function (a) { %>
+                <option value="<%= a %>" <%= filters.area === a ? 'selected' : '' %>><%= a %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('listings.plotSize') %></span>
+            <select name="size">
+              <option value="" <%= !filters.size ? 'selected' : '' %>><%= t('listings.anySize') %></option>
+              <% sizes.forEach(function (s) { %>
+                <option value="<%= s %>" <%= filters.size === s ? 'selected' : '' %>><%= s %></option>
+              <% }) %>
+            </select>
+          </label>
+        </div>
+        <div class="filters__actions">
+          <button class="btn btn--primary" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <%= t('listings.search') %>
+          </button>
+          <a class="btn btn--ghost-dark" href="<%= langUrl('/prices') %>"><%= t('listings.clear') %></a>
+        </div>
+      </form>
+
+      <% if (rows.length) { %>
+        <div class="table-wrap price-wrap">
+          <table class="price-table">
+            <thead>
+              <tr>
+                <th><%= t('prices.area') %></th>
+                <th><%= t('listings.category') %></th>
+                <th><%= t('listings.plotSize') %></th>
+                <th class="price-table__num"><%= t('prices.price') %></th>
+              </tr>
+            </thead>
+            <tbody>
+              <% rows.forEach(function (r) { %>
+                <tr>
+                  <td data-label="<%= t('prices.area') %>"><strong><%= r.area %></strong></td>
+                  <td data-label="<%= t('listings.category') %>">
+                    <span class="tag <%= r.category === 'commercial' ? 'tag--gold' : 'tag--teal' %>">
+                      <%= r.category === 'commercial' ? t('listings.commercial') : t('listings.residential') %>
+                    </span>
+                  </td>
+                  <td data-label="<%= t('listings.plotSize') %>"><%= r.size_label %></td>
+                  <td class="price-table__num" data-label="<%= t('prices.price') %>"><%= money(r.price) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+        <p class="price-note"><%= t('prices.note') %></p>
+      <% } else { %>
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <h3><%= t('prices.noResults') %></h3>
+          <p><%= t('prices.noResultsText') %></p>
+          <a class="btn btn--primary" href="<%= langUrl('/prices') %>"><%= t('listings.clear') %></a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

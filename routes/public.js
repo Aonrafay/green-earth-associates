@@ -373,6 +373,149 @@ router.post('/contact', async (req, res, next) => {
   }
 });
 
+/* ------------------------------------------------------------------ */
+/* Editable content pages: affidated / allocation / transfer           */
+/* ------------------------------------------------------------------ */
+
+async function getPage(pkey) {
+  try {
+    return (await knex('pages').where('pkey', pkey).first()) || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function renderContentPage(res, pkey, fallbackTitleKey, next) {
+  getPage(pkey)
+    .then((page) => {
+      if (!page) return res.status(404).render('404', { title: 'notFound.title' });
+      const ur = res.locals.lang === 'ur';
+      const raw = (ur ? page.title_ur || page.title_en : page.title_en || page.title_ur) || '';
+      res.render('page', { pageKey: pkey, page, title: raw || fallbackTitleKey });
+    })
+    .catch(next);
+}
+
+/* Property search by size + residential/commercial ("Affidated") */
+router.get('/affidated', async (req, res, next) => {
+  try {
+    const { purpose, category, size, city, q, minPrice, maxPrice, sort } = req.query;
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+
+    const base = knex('properties').where('status', 'published');
+    if (purpose === 'sale' || purpose === 'rent') base.andWhere('purpose', purpose);
+    if (category === 'residential') base.whereIn('type', ['plot', 'house', 'apartment']);
+    if (category === 'commercial') base.andWhere('type', 'commercial');
+
+    /* Size filter: canonical marla values (20 marla = 1 kanal). */
+    const sizeNum = Number(size);
+    if (sizeNum > 0) {
+      base.andWhere((b) => {
+        b.where((b1) => b1.where('size_unit', 'marla').where('size_value', sizeNum)).orWhere((b2) =>
+          b2.where('size_unit', 'kanal').where('size_value', sizeNum / 20)
+        );
+      });
+    }
+
+    if (city) base.andWhere('city', city);
+    if (q) {
+      const like = `%${q}%`;
+      base.andWhere((b) => b.whereLike('title_en', like).orWhereLike('title_ur', like).orWhereLike('area', like));
+    }
+    if (minPrice && Number(minPrice) > 0) base.andWhere('price', '>=', Number(minPrice));
+    if (maxPrice && Number(maxPrice) > 0) base.andWhere('price', '<=', Number(maxPrice));
+
+    const countRow = await base.clone().count({ c: '*' }).first();
+    const total = Number(countRow.c || 0);
+    const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+
+    let ordered = base.clone();
+    if (sort === 'price_asc') ordered = ordered.orderBy('price', 'asc');
+    else if (sort === 'price_desc') ordered = ordered.orderBy('price', 'desc');
+    else ordered = ordered.orderBy('created_at', 'desc');
+
+    const rows = await ordered.limit(PER_PAGE).offset((page - 1) * PER_PAGE);
+    await attachImages(rows);
+
+    const cities = await knex('properties')
+      .where('status', 'published')
+      .distinct('city')
+      .orderBy('city', 'asc');
+
+    const pageRow = await getPage('affidated');
+
+    res.render('affidated', {
+      title: null,
+      pageRow,
+      rows: rows.map(decorate),
+      total,
+      page,
+      totalPages,
+      cities: cities.map((c) => c.city),
+      filters: {
+        purpose: purpose || '',
+        category: category || '',
+        size: size || '',
+        city: city || '',
+        q: q || '',
+        minPrice: minPrice || '',
+        maxPrice: maxPrice || '',
+        sort: sort || 'newest'
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* Allocation & transfer info pages (admin-editable content) */
+router.get('/allocation', (req, res, next) => {
+  renderContentPage(res, 'allocation', 'nav.allocation', next);
+});
+
+router.get('/transfer', (req, res, next) => {
+  renderContentPage(res, 'transfer', 'nav.transfer', next);
+});
+
+/* ------------------------------------------------------------------ */
+/* Daily price list                                                    */
+/* ------------------------------------------------------------------ */
+
+router.get('/prices', async (req, res, next) => {
+  try {
+    const { category, area, size } = req.query;
+
+    const base = knex('prices');
+    if (category === 'residential' || category === 'commercial') base.andWhere('category', category);
+    if (area) base.andWhere('area', area);
+    if (size) base.andWhere('size_label', size);
+
+    const rows = await base
+      .orderBy('area', 'asc')
+      .orderBy('sort_order', 'asc')
+      .orderBy('id', 'asc');
+
+    const areas = await knex('prices').distinct('area').orderBy('area', 'asc');
+    const sizes = await knex('prices').distinct('size_label').orderBy('size_label', 'asc');
+    const updated = await knex('prices').max({ u: 'updated_at' }).first();
+
+    res.render('prices', {
+      title: 'prices.title',
+      rows,
+      areas: areas.map((a) => a.area),
+      sizes: sizes.map((s) => s.size_label),
+      lastUpdated: (updated && updated.u) || null,
+      filters: {
+        category: category || '',
+        area: area || '',
+        size: size || ''
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 /* Privacy policy (simple static page) */
 router.get('/privacy', (req, res) => {
   res.render('static-page', { title: 'footer.privacy', page: 'privacy' });

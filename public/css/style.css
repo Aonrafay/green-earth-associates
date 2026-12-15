@@ -522,17 +522,18 @@ a.topbar__item:hover {
 .nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
 }
 
 .nav__link {
   position: relative;
-  padding: 10px 14px;
+  padding: 10px 10px;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: var(--ink);
   border-radius: 8px;
   transition: color 0.15s ease, background 0.15s ease;
+  white-space: nowrap;
 }
 
 .nav__link::after {
@@ -560,8 +561,8 @@ a.topbar__item:hover {
 }
 
 .nav__cta {
-  margin-inline-start: 12px;
-  padding: 12px 22px;
+  margin-inline-start: 8px;
+  padding: 11px 18px;
   background: var(--green-700);
   color: var(--white);
   border-radius: 999px;
@@ -2852,4 +2853,183 @@ body.nav-open .nav-toggle span:nth-child(3) {
     bottom: 16px;
     right: 16px;
   }
+}
+
+/* ============================================================
+   SIZE CHIPS (affidated property search)
+   ============================================================ */
+.size-chips {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.size-chips__label {
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--green-700);
+}
+
+.size-chips__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+}
+
+.chip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  padding: 8px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip:hover span {
+  border-color: var(--green-700);
+  color: var(--green-700);
+}
+
+.chip input:checked + span {
+  background: var(--green-700);
+  border-color: var(--green-700);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(20, 106, 76, 0.25);
+}
+
+.chip input:focus-visible + span {
+  outline: 2px solid #c9a227;
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   PUBLIC TAGS (price list category badges)
+   ============================================================ */
+.tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tag--teal { background: #e2f2fb; color: #16698f; }
+.tag--gold { background: #fdf4dc; color: #9a7b12; }
+
+/* ============================================================
+   PRICE LIST (public)
+   ============================================================ */
+.price-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(10, 46, 31, 0.06);
+}
+
+.price-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+}
+
+.price-table th {
+  text-align: left;
+  padding: 14px 18px;
+  background: #0a2e1f;
+  color: #f6f7f4;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+
+.price-table td {
+  padding: 14px 18px;
+  border-top: 1px solid #eef2ef;
+  font-size: 0.95rem;
+}
+
+.price-table tbody tr:hover {
+  background: #f7faf8;
+}
+
+.price-table__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-updated {
+  margin-top: 10px;
+  font-size: 0.92rem;
+  opacity: 0.9;
+}
+
+.price-note {
+  margin-top: 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ============================================================
+   CONTENT PAGE CTA (allocation / transfer)
+   ============================================================ */
+.page-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+  padding: 26px 28px;
+  background: linear-gradient(120deg, #0a2e1f, #146a4c);
+  color: #f6f7f4;
+  border-radius: 16px;
+  box-shadow: 0 14px 34px rgba(10, 46, 31, 0.22);
+}
+
+.page-cta h3 {
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.page-cta p {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.page-cta__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.page-cta__phone {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }

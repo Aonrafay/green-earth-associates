@@ -1,0 +1,135 @@
+<%
+  const sizeOpts = [
+    { v: '',   en: 'Any Size', ur: 'کوئی بھی سائز' },
+    { v: '3',  en: '3 Marla',  ur: '3 مرلہ' },
+    { v: '5',  en: '5 Marla',  ur: '5 مرلہ' },
+    { v: '7',  en: '7 Marla',  ur: '7 مرلہ' },
+    { v: '8',  en: '8 Marla',  ur: '8 مرلہ' },
+    { v: '10', en: '10 Marla', ur: '10 مرلہ' },
+    { v: '12', en: '12 Marla', ur: '12 مرلہ' },
+    { v: '16', en: '16 Marla', ur: '16 مرلہ' },
+    { v: '20', en: '1 Kanal',  ur: '1 کنال' },
+    { v: '40', en: '2 Kanal',  ur: '2 کنال' }
+  ];
+  const heroTitle = pageRow
+    ? (tr({ en: pageRow.title_en, ur: pageRow.title_ur }) || t('affidated.title'))
+    : t('affidated.title');
+  const heroBody = pageRow
+    ? ((lang === 'ur' ? pageRow.body_ur || pageRow.body_en : pageRow.body_en || pageRow.body_ur) || '')
+    : '';
+  const heroIntro = heroBody.split(/\n+/).map((s) => s.trim()).filter(Boolean)[0] || t('affidated.subtitle');
+%>
+<%- include('partials/head', { title: heroTitle }) %>
+<%- include('partials/header') %>
+
+<main id="main">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="<%= langUrl('/') %>"><%= t('common.home') %></a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><%= t('nav.affidated') %></span>
+      </nav>
+      <span class="eyebrow eyebrow--gold"><%= t('affidated.badge') %></span>
+      <h1><%= heroTitle %></h1>
+      <p><%= heroIntro %></p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <!-- Filters -->
+      <form class="filters" action="<%= langUrl('/affidated') %>" method="get" role="search">
+        <div class="size-chips" role="group" aria-label="<%= t('listings.plotSize') %>">
+          <span class="size-chips__label"><%= t('listings.plotSize') %></span>
+          <div class="size-chips__list">
+            <% sizeOpts.forEach(function (o) { %>
+              <label class="chip">
+                <input type="radio" name="size" value="<%= o.v %>" <%= filters.size === o.v ? 'checked' : '' %>>
+                <span><%= lang === 'ur' ? o.ur : o.en %></span>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="filters__row">
+          <label class="field">
+            <span><%= t('listings.category') %></span>
+            <select name="category">
+              <option value="" <%= !filters.category ? 'selected' : '' %>><%= t('blog.all') %></option>
+              <option value="residential" <%= filters.category === 'residential' ? 'selected' : '' %>><%= t('listings.residential') %></option>
+              <option value="commercial" <%= filters.category === 'commercial' ? 'selected' : '' %>><%= t('listings.commercial') %></option>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('listings.purpose') %></span>
+            <select name="purpose">
+              <option value="" <%= !filters.purpose ? 'selected' : '' %>><%= t('blog.all') %></option>
+              <option value="sale" <%= filters.purpose === 'sale' ? 'selected' : '' %>><%= t('property.forSale') %></option>
+              <option value="rent" <%= filters.purpose === 'rent' ? 'selected' : '' %>><%= t('property.forRent') %></option>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('listings.city') %></span>
+            <select name="city">
+              <option value="" <%= !filters.city ? 'selected' : '' %>><%= t('hero.allCities') %></option>
+              <% cities.forEach(function (c) { %>
+                <option value="<%= c %>" <%= filters.city === c ? 'selected' : '' %>><%= c %></option>
+              <% }) %>
+            </select>
+          </label>
+          <label class="field">
+            <span><%= t('listings.minPrice') %></span>
+            <input type="number" name="minPrice" min="0" step="1000" placeholder="0" value="<%= filters.minPrice %>">
+          </label>
+          <label class="field">
+            <span><%= t('listings.maxPrice') %></span>
+            <input type="number" name="maxPrice" min="0" step="1000" placeholder="∞" value="<%= filters.maxPrice %>">
+          </label>
+          <label class="field field--search">
+            <span><%= t('blog.search') %></span>
+            <input type="search" name="q" placeholder="<%= t('listings.search') %>..." value="<%= filters.q %>">
+          </label>
+        </div>
+        <div class="filters__actions">
+          <button class="btn btn--primary" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <%= t('listings.search') %>
+          </button>
+          <a class="btn btn--ghost-dark" href="<%= langUrl('/affidated') %>"><%= t('listings.clear') %></a>
+          <div class="filters__sort">
+            <label for="sort"><%= t('listings.sortLabel') %></label>
+            <select name="sort" id="sort">
+              <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>><%= t('listings.sortNewest') %></option>
+              <option value="price_asc" <%= filters.sort === 'price_asc' ? 'selected' : '' %>><%= t('listings.sortPriceAsc') %></option>
+              <option value="price_desc" <%= filters.sort === 'price_desc' ? 'selected' : '' %>><%= t('listings.sortPriceDesc') %></option>
+            </select>
+          </div>
+        </div>
+      </form>
+
+      <!-- Results -->
+      <div class="results-bar">
+        <p><strong><%= total %></strong> <%= total === 1 ? t('listings.resultsOne') : t('listings.results') %></p>
+      </div>
+
+      <% if (rows.length) { %>
+        <div class="p-grid">
+          <% rows.forEach(function (p) { %>
+            <%- include('partials/property-card', { p }) %>
+          <% }) %>
+        </div>
+        <%- include('partials/pagination', { page, totalPages }) %>
+      <% } else { %>
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <h3><%= t('listings.noResults') %></h3>
+          <p><%= t('listings.noResultsText') %></p>
+          <a class="btn btn--primary" href="<%= langUrl('/affidated') %>"><%= t('listings.clear') %></a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+
+<%- include('partials/footer') %>

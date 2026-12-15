@@ -1,0 +1,103 @@
+<%
+  const commonSizes = ['3 Marla', '4 Marla', '5 Marla', '7 Marla', '8 Marla', '10 Marla', '12 Marla', '16 Marla', '1 Kanal', '2 Kanal', '4 Kanal', '600 sqft', '1000 sqft'];
+%>
+<%- include('partials/shell-start', { pageTitle: t('admin.prices') }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <span class="hint">
+    <% if (lastUpdated) { %><%= t('prices.lastUpdated') %>: <%= fmtDate(lastUpdated) %><% } %>
+  </span>
+</div>
+
+<section class="panel" style="margin-bottom:20px">
+  <div class="panel__head"><h3>+ <%= t('admin.addNew') %></h3></div>
+  <form class="form-admin" action="/admin/prices/new" method="post">
+    <div class="form-body form-body--inline">
+      <label class="afield">
+        <span><%= t('admin.area') %> *</span>
+        <input type="text" name="area" required maxlength="180" placeholder="DHA Phase 9 Prism">
+      </label>
+      <label class="afield">
+        <span><%= t('listings.category') %></span>
+        <select name="category">
+          <option value="residential"><%= t('listings.residential') %></option>
+          <option value="commercial"><%= t('listings.commercial') %></option>
+        </select>
+      </label>
+      <label class="afield">
+        <span><%= t('admin.sizeLabel') %></span>
+        <input type="text" name="size_label" list="price-sizes" maxlength="50" placeholder="5 Marla">
+        <datalist id="price-sizes">
+          <% commonSizes.forEach(function (s) { %><option value="<%= s %>"><% }) %>
+        </datalist>
+      </label>
+      <label class="afield">
+        <span><%= t('admin.price') %></span>
+        <input type="number" name="price" min="0" step="1000" placeholder="16500000">
+      </label>
+      <label class="afield">
+        <span><%= t('admin.sortOrder') %></span>
+        <input type="number" name="sort_order" value="0" step="1">
+      </label>
+      <button class="btn-admin btn-admin--primary" type="submit"><%= t('admin.create') %></button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <% if (rows.length) { %>
+  <div class="table-wrap">
+    <table class="table table--admin">
+      <thead>
+        <tr>
+          <th><%= t('admin.area') %></th>
+          <th><%= t('listings.category') %></th>
+          <th><%= t('admin.sizeLabel') %></th>
+          <th><%= t('admin.price') %></th>
+          <th><%= t('admin.updated') %></th>
+          <th class="th__actions"><%= t('admin.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% rows.forEach(function (r) { %>
+        <tr>
+          <td><strong><%= r.area %></strong></td>
+          <td>
+            <span class="tag <%= r.category === 'commercial' ? 'tag--gold' : 'tag--teal' %>">
+              <%= r.category === 'commercial' ? t('listings.commercial') : t('listings.residential') %>
+            </span>
+          </td>
+          <td><%= r.size_label %></td>
+          <td dir="ltr"><%= rawMoney(r.price) %></td>
+          <td><%= fmtDate(r.updated_at) %></td>
+          <td class="td__actions">
+            <a class="icon-btn icon-btn--edit" href="/admin/prices/<%= r.id %>/edit" title="<%= t('admin.edit') %>">
+              <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>
+            </a>
+            <form action="/admin/prices/<%= r.id %>/delete" method="post" class="inline-form"
+                  data-confirm="<%= t('admin.confirmDelete') %>">
+              <button class="icon-btn icon-btn--delete" type="submit" title="<%= t('admin.delete') %>">
+                <svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/></svg>
+              </button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } else { %>
+    <div class="panel__empty panel__empty--big">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <p><%= t('prices.noResults') %></p>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/shell-end') %>
