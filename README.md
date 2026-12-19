@@ -17,6 +17,7 @@ Built with **Node.js + Express + EJS**, using **Knex.js** as the query layer so 
 - **Affidated (property search)** — search by plot size chips (3–16 marla, 1–2 kanal) + residential/commercial category, purpose, city, budget and sort; hero text is admin-editable
 - **Allocation** — plot allocation & allotment process page (admin-editable bilingual content)
 - **Transfer Files** — property transfer process page (admin-editable bilingual content)
+- **Latest Updates cards** — the Affidated, Allocation and Transfer pages each show an admin-managed grid of bilingual content cards (title, optional label tag, optional image, publish flag) between the page prose and the rate list
 - **Prices** — daily-updated price list (area × residential/commercial × size) with category/area/size filters and a "last updated" date; content managed from the admin panel. The **same admin-managed rate list is embedded on the Affidated, Allocation and Transfer pages** (one shared partial — edit once in Admin → Price List, all four pages update)
 - **Property detail** — image gallery, specs, features, view counter, related properties, inquiry form
 - **About / Team** — story, mission & values, values grid, team members
@@ -32,7 +33,7 @@ Built with **Node.js + Express + EJS**, using **Knex.js** as the query layer so 
 - **Blog CRUD** — bilingual posts, cover image, category, publish date, status
 - **Inquiries** — read/unread, resolve/reopen, delete, mailto/tel shortcuts, sidebar unread badge
 - **Team CRUD** — bilingual names/roles, photo upload, sort order
-- **Pages** — edit the bilingual title & body of the Affidated / Allocation / Transfer pages (live immediately, no redeploy)
+- **Affidavit / Allocation / Transfer Files** — three separate section screens, each with the bilingual page intro editor (title + body) plus an **entries** table: add / edit / publish / delete content cards with optional images (live immediately, no redeploy)
 - **Price List** — add/edit/delete daily rates (area, residential/commercial, size, price); the public page shows the last-updated date automatically
 - **Settings** — company info, contact info, hero text, about text, social links, logo upload (all bilingual)
 - **Change password** with current-password verification
@@ -187,7 +188,7 @@ See **[docs/AWS_RDS_SETUP.md](docs/AWS_RDS_SETUP.md)** for RDS setup steps.
 
 ## Database
 
-Tables: `admins`, `settings`, `properties`, `property_images`, `posts`, `inquiries`, `team_members`, `pages`, `prices` (+ Knex's `knex_migrations`).
+Tables: `admins`, `settings`, `properties`, `property_images`, `posts`, `inquiries`, `team_members`, `pages`, `page_entries`, `prices` (+ Knex's `knex_migrations`).
 
 ```bash
 npm run migrate   # apply migrations
