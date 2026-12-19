@@ -1,0 +1,39 @@
+<%
+  /* Latest-update content cards for the Affidavit / Allocation /
+     Transfer pages. Fed by `entries` (published rows, sorted) passed
+     at every include site. Renders nothing when there are none. */
+  var entryRows = (typeof entries !== 'undefined' && entries) ? entries : [];
+%>
+<% if (entryRows.length) { %>
+<div class="entries-block">
+  <div class="rates-block__head">
+    <div>
+      <span class="eyebrow eyebrow--gold"><%= t('updates.badge') %></span>
+      <h2><%= t('updates.heading') %></h2>
+      <p><%= t('updates.subtitle') %></p>
+    </div>
+  </div>
+
+  <div class="entry-grid">
+    <% entryRows.forEach(function (e) {
+         var title = tr({ en: e.title_en, ur: e.title_ur });
+         var label = tr({ en: e.label_en, ur: e.label_ur });
+         var body = (lang === 'ur' ? (e.body_ur || e.body_en) : (e.body_en || e.body_ur)) || '';
+         var paras = body.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+    %>
+      <article class="entry-card">
+        <% if (e.image) { %>
+          <div class="entry-card__media">
+            <img src="<%= imgSrc(e.image) %>" alt="" loading="lazy">
+          </div>
+        <% } %>
+        <div class="entry-card__body">
+          <% if (label) { %><span class="entry-card__label"><%= label %></span><% } %>
+          <h3><%= title %></h3>
+          <% paras.forEach(function (p) { %><p><%= p %></p><% }) %>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</div>
+<% } %>

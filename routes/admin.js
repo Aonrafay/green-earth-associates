@@ -821,7 +821,8 @@ router.post('/settings', handleUpload, async (req, res, next) => {
 });
 
 /* ------------------------------------------------------------------ */
-/* Content pages (affidated / allocation / transfer)                  */
+/* Content sections (affidavit / allocation / transfer)               */
+/* Each section screen holds the page intro editor + an entries table. */
 /* ------------------------------------------------------------------ */
 
 const PAGE_DEFS = [
@@ -829,51 +830,175 @@ const PAGE_DEFS = [
   { key: 'allocation', label: 'Allocation' },
   { key: 'transfer', label: 'Transfer Files' }
 ];
+function pageDef(pkey) {
+  return PAGE_DEFS.find((d) => d.key === pkey) || null;
+}
 
-router.get('/pages', async (req, res, next) => {
+/* Whitelist check for /admin/pages/:pkey and nested entry routes. */
+function requireSection(req, res) {
+  const def = pageDef(req.params.pkey);
+  if (!def) {
+    res.redirect('/admin/pages');
+    return null;
+  }
+  return def;
+}
+
+async function ensurePageRow(def) {
+  const row = await knex('pages').where('pkey', def.key).first();
+  if (row) return row;
+  await knex('pages').insert({
+    pkey: def.key,
+    title_en: def.label,
+    title_ur: '',
+    body_en: '',
+    body_ur: '',
+    updated_at: nowStr()
+  });
+  return knex('pages').where('pkey', def.key).first();
+}
+
+router.get('/pages', (req, res) => {
+  res.redirect('/admin/pages/affidated');
+});
+
+router.get('/pages/:pkey', async (req, res, next) => {
   try {
-    const existing = await knex('pages');
-    const byKey = {};
-    for (const r of existing) byKey[r.pkey] = r;
-    for (const def of PAGE_DEFS) {
-      if (!byKey[def.key]) {
-        const [id] = await knex('pages').insert({
-          pkey: def.key,
-          title_en: def.label,
-          title_ur: '',
-          body_en: '',
-          body_ur: '',
-          updated_at: nowStr()
-        });
-        byKey[def.key] = { id, pkey: def.key, title_en: def.label, title_ur: '', body_en: '', body_ur: '' };
-      }
-    }
-    res.render('admin/pages', {
-      defs: PAGE_DEFS,
-      byKey,
-      flash: flash(req)
-    });
+    const def = requireSection(req, res);
+    if (!def) return;
+    const page = await ensurePageRow(def);
+    const entries = await knex('page_entries')
+      .where('pkey', def.key)
+      .orderBy('sort_order', 'asc')
+      .orderBy('id', 'asc');
+    res.render('admin/section', { def, page, entries, flash: flash(req) });
   } catch (err) {
     next(err);
   }
 });
 
-router.post('/pages', async (req, res, next) => {
+router.post('/pages/:pkey', async (req, res, next) => {
   try {
-    for (const def of PAGE_DEFS) {
-      const patch = { updated_at: nowStr() };
-      const te = req.body[`title_en_${def.key}`];
-      const tu = req.body[`title_ur_${def.key}`];
-      const be = req.body[`body_en_${def.key}`];
-      const bu = req.body[`body_ur_${def.key}`];
-      if (te !== undefined) patch.title_en = String(te).slice(0, 255);
-      if (tu !== undefined) patch.title_ur = String(tu).slice(0, 255) || null;
-      if (be !== undefined) patch.body_en = String(be).slice(0, 30000);
-      if (bu !== undefined) patch.body_ur = String(bu).slice(0, 30000);
-      await knex('pages').where('pkey', def.key).update(patch);
+    const def = requireSection(req, res);
+    if (!def) return;
+    await ensurePageRow(def);
+    const b = req.body;
+    await knex('pages').where('pkey', def.key).update({
+      title_en: String(b.title_en || '').trim().slice(0, 255),
+      title_ur: String(b.title_ur || '').trim().slice(0, 255) || null,
+      body_en: String(b.body_en || '').slice(0, 30000),
+      body_ur: String(b.body_ur || '').slice(0, 30000) || null,
+      updated_at: nowStr()
+    });
+    setFlash(req, 'success', 'Page intro saved. It is live immediately — no redeploy needed.');
+    res.redirect(`/admin/pages/${def.key}`);
+  } catch (err) {
+    next(err);
+  }
+});
+
+/* ---------------- Entries (content cards) ---------------- */
+
+router.get('/pages/:pkey/entries/new', (req, res) => {
+  const def = requireSection(req, res);
+  if (!def) return;
+  res.render('admin/entry-form', { def, entry: null, flash: flash(req) });
+});
+
+router.post('/pages/:pkey/entries/new', handleUpload, async (req, res, next) => {
+  try {
+    const def = requireSection(req, res);
+    if (!def) return;
+    const b = req.body;
+    if (!b.title_en || !b.title_en.trim()) {
+      setFlash(req, 'error', 'Title (English) is required.');
+      return res.redirect(`/admin/pages/${def.key}/entries/new`);
     }
-    setFlash(req, 'success', 'Pages saved successfully.');
-    res.redirect('/admin/pages');
+    const file = req.files && req.files.photo && req.files.photo[0];
+    await knex('page_entries').insert({
+      pkey: def.key,
+      title_en: b.title_en.trim().slice(0, 255),
+      title_ur: String(b.title_ur || '').trim().slice(0, 255) || null,
+      body_en: String(b.body_en || '').slice(0, 30000),
+      body_ur: String(b.body_ur || '').slice(0, 30000) || null,
+      label_en: String(b.label_en || '').trim().slice(0, 100) || null,
+      label_ur: String(b.label_ur || '').trim().slice(0, 100) || null,
+      image: file ? sanitizeFileName(file.filename) : null,
+      sort_order: parseInt(b.sort_order, 10) || 0,
+      is_published: b.is_published ? 1 : 0,
+      updated_at: nowStr()
+    });
+    setFlash(req, 'success', 'Entry added.');
+    res.redirect(`/admin/pages/${def.key}`);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/pages/:pkey/entries/:id/edit', async (req, res, next) => {
+  try {
+    const def = requireSection(req, res);
+    if (!def) return;
+    const entry = await knex('page_entries').where('id', req.params.id).first();
+    if (!entry || entry.pkey !== def.key) return res.redirect(`/admin/pages/${def.key}`);
+    res.render('admin/entry-form', { def, entry, flash: flash(req) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/pages/:pkey/entries/:id/edit', handleUpload, async (req, res, next) => {
+  try {
+    const def = requireSection(req, res);
+    if (!def) return;
+    const entry = await knex('page_entries').where('id', req.params.id).first();
+    if (!entry || entry.pkey !== def.key) return res.redirect(`/admin/pages/${def.key}`);
+    const b = req.body;
+    if (!b.title_en || !b.title_en.trim()) {
+      setFlash(req, 'error', 'Title (English) is required.');
+      return res.redirect(`/admin/pages/${def.key}/entries/${entry.id}/edit`);
+    }
+
+    let image = entry.image;
+    if (boolVal(b.remove_image) && image) {
+      removeFile(image);
+      image = null;
+    }
+    const file = req.files && req.files.photo && req.files.photo[0];
+    if (file) {
+      if (image) removeFile(image);
+      image = sanitizeFileName(file.filename);
+    }
+
+    await knex('page_entries').where('id', entry.id).update({
+      title_en: b.title_en.trim().slice(0, 255),
+      title_ur: String(b.title_ur || '').trim().slice(0, 255) || null,
+      body_en: String(b.body_en || '').slice(0, 30000),
+      body_ur: String(b.body_ur || '').slice(0, 30000) || null,
+      label_en: String(b.label_en || '').trim().slice(0, 100) || null,
+      label_ur: String(b.label_ur || '').trim().slice(0, 100) || null,
+      image,
+      sort_order: parseInt(b.sort_order, 10) || 0,
+      is_published: b.is_published ? 1 : 0,
+      updated_at: nowStr()
+    });
+    setFlash(req, 'success', 'Entry updated.');
+    res.redirect(`/admin/pages/${def.key}`);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/pages/:pkey/entries/:id/delete', async (req, res, next) => {
+  try {
+    const def = requireSection(req, res);
+    if (!def) return;
+    const entry = await knex('page_entries').where('id', req.params.id).first();
+    if (!entry || entry.pkey !== def.key) return res.redirect(`/admin/pages/${def.key}`);
+    if (entry.image) removeFile(entry.image);
+    await knex('page_entries').where('id', entry.id).del();
+    setFlash(req, 'success', 'Entry deleted.');
+    res.redirect(`/admin/pages/${def.key}`);
   } catch (err) {
     next(err);
   }

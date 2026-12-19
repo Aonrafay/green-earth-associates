@@ -1,0 +1,118 @@
+<%
+  const sectionHints = {
+    affidated: 'Shown as the hero title/intro on /affidated. The filter controls (size, residential/commercial) are built into the page.',
+    allocation: 'Plot allocation & allotment process shown on /allocation.',
+    transfer: 'Property transfer process shown on /transfer.'
+  };
+%>
+<%- include('partials/shell-start', { pageTitle: t('admin.section' + def.key.charAt(0).toUpperCase() + def.key.slice(1)) }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<!-- Page intro -->
+<section class="panel" style="margin-bottom:20px">
+  <div class="panel__head"><h3><%= t('admin.pageIntro') %></h3></div>
+  <form class="form-admin" action="/admin/pages/<%= def.key %>" method="post">
+    <div class="form-body">
+      <div class="afield">
+        <div class="afield-row">
+          <label class="afield afield--lang">
+            <em><%= t('admin.titleEn') %></em>
+            <input type="text" name="title_en" value="<%= page.title_en || '' %>" maxlength="255">
+          </label>
+          <label class="afield afield--lang">
+            <em><%= t('admin.titleUr') %></em>
+            <input type="text" name="title_ur" value="<%= page.title_ur || '' %>" dir="rtl" maxlength="255">
+          </label>
+        </div>
+      </div>
+      <div class="afield">
+        <div class="afield-row">
+          <label class="afield afield--lang">
+            <em><%= t('admin.bodyEn') %></em>
+            <textarea name="body_en" rows="8"><%= page.body_en || '' %></textarea>
+          </label>
+          <label class="afield afield--lang">
+            <em><%= t('admin.bodyUr') %></em>
+            <textarea name="body_ur" rows="8" dir="rtl"><%= page.body_ur || '' %></textarea>
+          </label>
+        </div>
+      </div>
+      <p class="hint"><%= sectionHints[def.key] || '' %> <%= t('admin.pagesParaHint') %></p>
+    </div>
+    <div class="settings-save">
+      <button class="btn-admin btn-admin--primary" type="submit"><%= t('admin.save') %></button>
+    </div>
+  </form>
+</section>
+
+<!-- Entries -->
+<section class="panel">
+  <div class="panel__head panel__head--split">
+    <div>
+      <h3><%= t('admin.entries') %></h3>
+      <p class="hint" style="margin:4px 0 0"><%= t('admin.entriesHint') %></p>
+    </div>
+    <a class="btn-admin btn-admin--primary" href="/admin/pages/<%= def.key %>/entries/new">+ <%= t('admin.addEntry') %></a>
+  </div>
+
+  <% if (entries.length) { %>
+  <div class="table-wrap">
+    <table class="table table--admin">
+      <thead>
+        <tr>
+          <th class="th__img"></th>
+          <th><%= t('admin.title') %></th>
+          <th><%= t('admin.entryLabel') %></th>
+          <th><%= t('admin.status') %></th>
+          <th><%= t('admin.updated') %></th>
+          <th class="th__actions"><%= t('admin.actions') %></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% entries.forEach(function (e) { %>
+        <tr>
+          <td class="td__img">
+            <img src="<%= imgSrc(e.image) %>" alt="" width="54" height="40" loading="lazy">
+          </td>
+          <td class="td__title">
+            <strong><%= e.title_en || t('admin.emptyValue') %></strong>
+            <% if (e.title_ur) { %><br><span class="hint" dir="rtl"><%= e.title_ur %></span><% } %>
+          </td>
+          <td><%= e.label_en || '—' %></td>
+          <td>
+            <span class="tag <%= e.is_published ? 'tag--teal' : '' %>">
+              <%= e.is_published ? t('admin.published') : t('admin.unpublished') %>
+            </span>
+          </td>
+          <td><%= fmtDate(e.updated_at) %></td>
+          <td class="td__actions">
+            <a class="icon-btn icon-btn--edit" href="/admin/pages/<%= def.key %>/entries/<%= e.id %>/edit" title="<%= t('admin.edit') %>">
+              <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.1 2.1 0 0 0-3-3L5 17z"/></svg>
+            </a>
+            <form action="/admin/pages/<%= def.key %>/entries/<%= e.id %>/delete" method="post" class="inline-form"
+                  data-confirm="<%= t('admin.confirmDelete') %>">
+              <button class="icon-btn icon-btn--delete" type="submit" title="<%= t('admin.delete') %>">
+                <svg viewBox="0 0 24 24"><path d="M5 7h14"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13h10l1-13"/></svg>
+              </button>
+            </form>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } else { %>
+    <div class="panel__empty panel__empty--big">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/></svg>
+      <p><%= t('admin.noEntries') %></p>
+      <a class="btn-admin btn-admin--primary" href="/admin/pages/<%= def.key %>/entries/new">+ <%= t('admin.addEntry') %></a>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/shell-end') %>

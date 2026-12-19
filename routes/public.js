@@ -413,13 +413,26 @@ async function getPage(pkey) {
   }
 }
 
+/* Published content-card entries for a section, in display order. */
+async function getEntries(pkey) {
+  try {
+    return await knex('page_entries')
+      .where('pkey', pkey)
+      .where('is_published', true)
+      .orderBy('sort_order', 'asc')
+      .orderBy('id', 'asc');
+  } catch (e) {
+    return [];
+  }
+}
+
 function renderContentPage(res, pkey, fallbackTitleKey, next) {
-  getPage(pkey)
-    .then((page) => {
+  Promise.all([getPage(pkey), getEntries(pkey)])
+    .then(([page, entries]) => {
       if (!page) return res.status(404).render('404', { title: 'notFound.title' });
       const ur = res.locals.lang === 'ur';
       const raw = (ur ? page.title_ur || page.title_en : page.title_en || page.title_ur) || '';
-      res.render('page', { pageKey: pkey, page, title: raw || fallbackTitleKey });
+      res.render('page', { pageKey: pkey, page, entries, title: raw || fallbackTitleKey });
     })
     .catch(next);
 }
@@ -471,10 +484,12 @@ router.get('/affidated', async (req, res, next) => {
       .orderBy('city', 'asc');
 
     const pageRow = await getPage('affidated');
+    const entries = await getEntries('affidated');
 
     res.render('affidated', {
       title: null,
       pageRow,
+      entries,
       rows: rows.map(decorate),
       total,
       page,

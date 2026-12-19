@@ -37,9 +37,17 @@
         <span><%= t('admin.inquiries') %></span>
         <% if (unreadCount > 0) { %><span class="side-badge"><%= unreadCount > 99 ? '99+' : unreadCount %></span><% } %>
       </a>
-      <a class="side-link <%= pageTitle === t('admin.pages') ? 'is-active' : '' %>" href="/admin/pages">
-        <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg>
-        <span><%= t('admin.pages') %></span>
+      <a class="side-link <%= pageTitle === t('admin.sectionAffidated') ? 'is-active' : '' %>" href="/admin/pages/affidated">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M8.5 11h5M11 8.5v5"/></svg>
+        <span><%= t('admin.sectionAffidated') %></span>
+      </a>
+      <a class="side-link <%= pageTitle === t('admin.sectionAllocation') ? 'is-active' : '' %>" href="/admin/pages/allocation">
+        <svg viewBox="0 0 24 24"><path d="M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z"/></svg>
+        <span><%= t('admin.sectionAllocation') %></span>
+      </a>
+      <a class="side-link <%= pageTitle === t('admin.sectionTransfer') ? 'is-active' : '' %>" href="/admin/pages/transfer">
+        <svg viewBox="0 0 24 24"><path d="M7 7h10l-3-3M17 17H7l3 3"/><path d="M4 4h16v16H4z" opacity=".35"/></svg>
+        <span><%= t('admin.sectionTransfer') %></span>
       </a>
       <a class="side-link <%= pageTitle === t('admin.prices') ? 'is-active' : '' %>" href="/admin/prices">
         <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="19" cy="18" r="2.5"/></svg>

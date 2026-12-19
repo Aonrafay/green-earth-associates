@@ -130,6 +130,9 @@
         </div>
       <% } %>
 
+      <!-- Section entries (admin-managed content cards) -->
+      <%- include('partials/entries-grid', { entries }) %>
+
       <!-- Shared admin-managed rate list -->
       <%- include('partials/rates-table', { rows: rates, lastUpdated: ratesUpdated, showHeading: true, showUpdated: true, showLink: true }) %>
     </div>

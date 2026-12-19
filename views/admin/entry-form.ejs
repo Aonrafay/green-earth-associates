@@ -1,0 +1,96 @@
+<%- include('partials/shell-start', { pageTitle: (entry ? t('admin.editEntry') : t('admin.addEntry')) + ' — ' + t('admin.section' + def.key.charAt(0).toUpperCase() + def.key.slice(1)) }) %>
+
+<% if (flash) { %>
+  <div class="alert alert--<%= flash.type === 'error' ? 'error' : 'success' %> flash">
+    <svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg><%= flash.text %>
+  </div>
+<% } %>
+
+<div class="page-actions">
+  <a class="btn-admin" href="/admin/pages/<%= def.key %>">← <%= t('admin.back') %></a>
+</div>
+
+<form class="form-admin"
+      action="<%= entry ? `/admin/pages/${def.key}/entries/${entry.id}/edit` : `/admin/pages/${def.key}/entries/new` %>"
+      method="post" enctype="multipart/form-data">
+  <section class="panel">
+    <div class="panel__head">
+      <h3><%= entry ? t('admin.editEntry') : t('admin.addEntry') %></h3>
+    </div>
+    <div class="form-body">
+      <div class="afield">
+        <div class="afield-row">
+          <label class="afield afield--lang">
+            <em><%= t('admin.titleEn') %> *</em>
+            <input type="text" name="title_en" required maxlength="255" value="<%= entry ? entry.title_en || '' : '' %>">
+          </label>
+          <label class="afield afield--lang">
+            <em><%= t('admin.titleUr') %></em>
+            <input type="text" name="title_ur" dir="rtl" maxlength="255" value="<%= entry ? entry.title_ur || '' : '' %>">
+          </label>
+        </div>
+      </div>
+
+      <div class="afield">
+        <div class="afield-row">
+          <label class="afield afield--lang">
+            <em><%= t('admin.entryLabelEn') %></em>
+            <input type="text" name="label_en" maxlength="100" placeholder="e.g. Step 1, Updated" value="<%= entry ? entry.label_en || '' : '' %>">
+          </label>
+          <label class="afield afield--lang">
+            <em><%= t('admin.entryLabelUr') %></em>
+            <input type="text" name="label_ur" dir="rtl" maxlength="100" value="<%= entry ? entry.label_ur || '' : '' %>">
+          </label>
+        </div>
+        <p class="hint"><%= t('admin.entryLabelHint') %></p>
+      </div>
+
+      <div class="afield">
+        <div class="afield-row">
+          <label class="afield afield--lang">
+            <em><%= t('admin.bodyEn') %></em>
+            <textarea name="body_en" rows="8"><%= entry ? entry.body_en || '' : '' %></textarea>
+          </label>
+          <label class="afield afield--lang">
+            <em><%= t('admin.bodyUr') %></em>
+            <textarea name="body_ur" rows="8" dir="rtl"><%= entry ? entry.body_ur || '' : '' %></textarea>
+          </label>
+        </div>
+        <p class="hint"><%= t('admin.pagesParaHint') %></p>
+      </div>
+
+      <% if (entry && entry.image) { %>
+      <div class="cover-preview">
+        <img src="<%= imgSrc(entry.image) %>" alt="" width="84" height="84" loading="lazy">
+        <label class="img-manager__remove">
+          <input type="checkbox" name="remove_image" value="1">
+          <span><%= t('admin.removeImage') %></span>
+        </label>
+      </div>
+      <% } %>
+      <label class="afield">
+        <span><%= t('admin.entryImage') %> <em>(<%= t('admin.optional') %>)</em></span>
+        <input type="file" name="photo" accept="image/*">
+        <span class="hint"><%= t('admin.entryImageHint') %></span>
+      </label>
+
+      <div class="afield-row">
+        <label class="afield">
+          <span><%= t('admin.sortOrder') %></span>
+          <input type="number" name="sort_order" step="1" value="<%= entry ? entry.sort_order : 0 %>">
+        </label>
+        <label class="afield afield--check">
+          <input type="checkbox" name="is_published" value="1" <%= !entry || Number(entry.is_published) ? 'checked' : '' %>>
+          <span><%= t('admin.showOnSite') %></span>
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-admin btn-admin--primary" type="submit"><%= entry ? t('admin.save') : t('admin.create') %></button>
+        <a class="btn-admin btn-admin--ghost" href="/admin/pages/<%= def.key %>"><%= t('admin.cancel') %></a>
+      </div>
+    </div>
+  </section>
+</form>
+
+<%- include('partials/shell-end') %>

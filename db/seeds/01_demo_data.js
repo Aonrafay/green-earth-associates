@@ -129,6 +129,29 @@ function postSvg(category, index) {
 </svg>`;
 }
 
+function entrySvg(title, index) {
+  const hues = [
+    ['#0A2E1F', '#146A4C'],
+    ['#0F4433', '#1A8A61'],
+    ['#1F3D33', '#C9A227']
+  ];
+  const [c1, c2] = hues[index % hues.length];
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+  <defs>
+    <linearGradient id="e${index}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${c1}"/>
+      <stop offset="1" stop-color="${c2}"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#e${index})"/>
+  <circle cx="700" cy="80" r="130" fill="#ffffff" opacity="0.06"/>
+  <circle cx="110" cy="390" r="150" fill="#C9A227" opacity="0.12"/>
+  <rect x="60" y="330" width="160" height="3" fill="#E6C767"/>
+  <text x="60" y="300" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="bold" fill="#F6F7F4">${esc(title)}</text>
+  <text x="60" y="372" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#E6C767" letter-spacing="4">GREEN EARTH ASSOCIATES</text>
+</svg>`;
+}
+
 function avatarSvg(initials, index) {
   const bgs = ['#146A4C', '#0F4433', '#1A8A61', '#1F3D33'];
   const bg = bgs[index % bgs.length];
@@ -170,6 +193,7 @@ exports.seed = async function seed(knex) {
   await knex('team_members').del();
   await knex('settings').del();
   await knex('pages').del();
+  await knex('page_entries').del();
   await knex('prices').del();
 
   /* ---------------- Admin ---------------- */
@@ -246,6 +270,71 @@ exports.seed = async function seed(knex) {
   ];
   await knex('pages').insert(
     pages.map((p) => Object.assign({}, p, { updated_at: now() }))
+  );
+
+  /* ---------------- Section entries (Latest Updates cards) ---------------- */
+  const pageEntries = [
+    {
+      pkey: 'affidated',
+      label_en: 'Updated', label_ur: 'اپ ڈیٹ',
+      title_en: 'Weekly rate list refreshed',
+      title_ur: 'ہفتہ وار قیمتیں تازہ کی گئیں',
+      body_en: 'Our admin team updated the rate list on all four pages this week — residential and commercial, 3 marla to 2 kanal.',
+      body_ur: 'اس ہفتے قیمت کی فہرست ہماری ایڈمن ٹم نے چاروں صفحات پر تازہ کی — رہائشی اور تجارتی، 3 مرلہ سے 2 کنال تک۔',
+      image: 'entry-affidated.svg', sort_order: 1
+    },
+    {
+      pkey: 'affidated',
+      label_en: 'Service', label_ur: 'سروس',
+      title_en: 'Free document verification',
+      title_ur: 'مفت دستاویزی تصدیق',
+      body_en: 'Every listing is checked for clear title, approved plan and dues status before it appears here.',
+      body_ur: 'ہر لسٹنگ یہاں آنے سے پہلے صاف ملکیت، منظور شدہ پلان اور واجبات کی حیثیت سے چیک کی جاتی ہے۔',
+      image: null, sort_order: 2
+    },
+    {
+      pkey: 'allocation',
+      label_en: 'Step 1', label_ur: 'مرحلہ 1',
+      title_en: 'Balloting & file verification',
+      title_ur: 'بالوٹنگ اور فائل کی تصدیق',
+      body_en: 'We attend the balloting, verify your file and confirm the plot number, block and sector with the society in writing.',
+      body_ur: 'ہم بالوٹنگ میں شرکت کرتے ہیں، آپ کی فائل کی تصدیق کرتے ہیں اور پلاٹ نمبر، بلاک اور سیکٹر سوسائٹی سے تحریری طور پر پکے کرتے ہیں۔',
+      image: 'entry-allocation.svg', sort_order: 1
+    },
+    {
+      pkey: 'allocation',
+      label_en: 'Service', label_ur: 'سروس',
+      title_en: 'NDC arranged on your behalf',
+      title_ur: 'آپ کی طرف سے NDC کا انتظام',
+      body_en: 'The No Due Certificate is obtained for you so allocation proceeds with no surprises.',
+      body_ur: 'آپ کے لیے نو ڈیو سارٹیفکیٹ حاصل کیا جاتا ہے تاکہ الاؤٹمنٹ میں کوئی حیرانی نہ ہو۔',
+      image: null, sort_order: 2
+    },
+    {
+      pkey: 'transfer',
+      label_en: 'Step 1', label_ur: 'مرحلہ 1',
+      title_en: 'Verification & NDC',
+      title_ur: 'تصدیق اور NDC',
+      body_en: 'Original CNICs, transfer paper and society records are checked, and the No Due Certificate is obtained before anything begins.',
+      body_ur: 'شروع ہونے سے پہلے اصل سی این آئی سی، ترانسفر پیپر اور سوسائٹی ریکارڈ چیک کیے جاتے ہیں اور نو ڈیو سارٹیفکیٹ حاصل کیا جاتا ہے۔',
+      image: 'entry-transfer.svg', sort_order: 1
+    },
+    {
+      pkey: 'transfer',
+      label_en: 'Reminder', label_ur: 'یاد دہانی',
+      title_en: 'Keep your transfer certificate safe',
+      title_ur: 'ٹرانسفر سرٹیفکیٹ محفوظ رکھیں',
+      body_en: 'After the transfer, keep the new certificate, NDC, paid challans and both CNIC copies together.',
+      body_ur: 'ٹرانسفر کے بعد نیا سرٹیفکیٹ، NDC، ادا شدہ چالان اور دونوں سی این آئی سی کاپی اکٹھی رکھیں۔',
+      image: null, sort_order: 2
+    }
+  ];
+  const entryArt = { affidated: 'Find Your Property', allocation: 'Plot Allocation', transfer: 'Property Transfer' };
+  for (const e of pageEntries) {
+    if (e.image) e.image = writeSvg(e.image, entrySvg(entryArt[e.pkey], Object.keys(entryArt).indexOf(e.pkey)));
+  }
+  await knex('page_entries').insert(
+    pageEntries.map((e) => Object.assign({}, e, { is_published: 1, updated_at: now() }))
   );
 
   /* ---------------- Daily price list ---------------- */
@@ -633,7 +722,7 @@ exports.seed = async function seed(knex) {
   ];
   await knex('inquiries').insert(samples);
 
-  console.log(`  • ${properties.length} properties, ${posts.length} posts, ${team.length} team members seeded.`);
+  console.log(`  • ${properties.length} properties, ${posts.length} posts, ${team.length} team members, ${pageEntries.length} page entries seeded.`);
 };
 
 function now() {
